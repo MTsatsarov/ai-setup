@@ -135,6 +135,9 @@ export function resolvePlan(answersDoc) {
       // yes/no that changes one hook's rule list. Strictly boolean, because the
       // answers file is hand-editable and "false" is a truthy string.
       block_comments: project.block_comments === true,
+      // Opt-in A/B harness for skill changes (.claude/evals/). Strictly boolean
+      // for the same reason as block_comments.
+      evals: project.evals === true,
     },
   };
   for (const frag of selected) {
@@ -244,6 +247,7 @@ export function resolvePlan(answersDoc) {
 
   const shared = baseFiles(lib.shared);
   const scripts = baseFiles(lib.scripts);
+  const evals = vars.project.evals ? baseFiles(lib.evals) : [];
 
   /* 5. Agents — frontmatter is DERIVED from the slot table, never authored. */
 
@@ -671,6 +675,7 @@ export function resolvePlan(answersDoc) {
     slots,
     shared,
     scripts,
+    evals,
     agents,
     claude_md: claudeMd,
     hooks,

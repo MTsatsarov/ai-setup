@@ -150,6 +150,7 @@ function checkStructure(lib) {
 
   for (const [name, def] of Object.entries(lib.shared)) checkBaseEntry('shared', name, def);
   for (const [name, def] of Object.entries(lib.scripts)) checkBaseEntry('script', name, def);
+  for (const [name, def] of Object.entries(lib.evals ?? {})) checkBaseEntry('evals', name, def);
 
   for (const [name, def] of Object.entries(lib.agents ?? {})) {
     if (!existsSync(join(PLUGIN_ROOT, 'library', def.template))) {
@@ -201,7 +202,9 @@ function checkCombinations(lib) {
       .join(' ');
     try {
       const plan = resolvePlan({
-        project: { name: 'Validation Probe' },
+        // evals on: its files are purely additive, so one render per
+        // combination covers both the opt-in and the default payload.
+        project: { name: 'Validation Probe', evals: true },
         answers,
       });
       for (const agent of plan.agents) {

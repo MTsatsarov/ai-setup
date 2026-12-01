@@ -133,6 +133,19 @@ for fixture in tests/fixtures/*.answers.json; do
     for f in "$HOOKSB"/.claude/hooks/*.sh "$HOOKSB"/.claude/scripts/*.sh; do
       if ! bash -n "$f" 2>/dev/null; then fail "$name — syntax error in $(basename "$f")"; fi
     done
+    # Opt-in evals: the shims are what keep an eval run from posting to
+    # GitHub, so their fixture runs here like a hook's, and the Python must at
+    # least compile.
+    if [ -x "$HOOKSB/.claude/evals/test-shims.sh" ]; then
+      OUT_SHIM=$( "$HOOKSB/.claude/evals/test-shims.sh" 2>&1 )
+      if [ $? -eq 0 ]; then pass "$name — ✅ $(printf '%s' "$OUT_SHIM" | tail -1)"; else printf '%s\n' "$OUT_SHIM"; fail "$name — evals/test-shims.sh"; fi
+      for f in "$HOOKSB"/.claude/evals/*.py; do
+        if ! python3 -m py_compile "$f" 2>/dev/null; then fail "$name — $(basename "$f") does not compile"; fi
+      done
+      for f in "$HOOKSB"/.claude/evals/*.sh "$HOOKSB"/.claude/evals/shim/*; do
+        if ! bash -n "$f" 2>/dev/null; then fail "$name — syntax error in evals/${f##*/evals/}"; fi
+      done
+    fi
   else
     fail "$name — generated hooks (render)"
   fi

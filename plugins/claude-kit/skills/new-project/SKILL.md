@@ -73,6 +73,12 @@ Also collect, in one final `AskUserQuestion` or as plain follow-up questions:
   stack choice: yes adds comment rules to `hooks/code-rules.sh`, which then blocks
   any edit that adds a code comment (doc comments included). Ask it plainly —
   some teams want it, most do not.
+- **add the skill eval harness?** — yes/no, default **no**. Yes emits
+  `.claude/evals/`: an A/B runner that replays `/review-pr` or a past `/ship`
+  task under two versions of the setup, judges the outputs blind and reports,
+  plus a scorecard of how much human rework each `/ship` PR still needed. It is
+  for teams that change their skills or upgrade the kit and want evidence;
+  every run costs real model spend. Needs `python3`, `gh` and `claude`.
 
 ## Phase 2 — Write the answers
 
@@ -90,7 +96,8 @@ Write `.claude-kit/answers.json`:
     "repo": "<owner/repo or empty>",
     "github_user": "<user or empty>",
     "base_branch": "<main, or the project's base branch>",
-    "block_comments": false
+    "block_comments": false,
+    "evals": false
   },
   "answers": { "<axis-id>": "<option>", "...": "..." }
 }

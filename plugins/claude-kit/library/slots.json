@@ -318,6 +318,23 @@
       }
     }
   },
+  "evals": {
+    "$comment": "Opt-in (project.evals): the A/B harness that runs one skill under two versions of .claude/ on frozen cases, judges the outputs blind and reports. Emitted to .claude/evals/; render.mjs adds evals/project.json, the only project-specific input the static Python reads. Not gated on an axis — a project without a frontend still has review-pr and ship to measure.",
+    "eval.py": { "body": "base/evals/eval.py.tmpl" },
+    "eval.sh": { "body": "base/evals/eval.sh.tmpl" },
+    "scorecard.py": { "body": "base/evals/scorecard.py.tmpl" },
+    "scorecard.sh": { "body": "base/evals/scorecard.sh.tmpl" },
+    "test-shims.sh": { "body": "base/evals/test-shims.sh.tmpl" },
+    "shim/gh": { "body": "base/evals/shim/gh.tmpl" },
+    "shim/git": { "body": "base/evals/shim/git.tmpl" },
+    "README.md": { "body": "base/evals/README.md.tmpl" },
+    ".gitignore": { "body": "base/evals/.gitignore.tmpl" },
+    "suites/review-pr/suite.json": { "body": "base/evals/suites/review-pr/suite.json.tmpl" },
+    "suites/review-pr/judge.md": { "body": "base/evals/suites/review-pr/judge.md.tmpl" },
+    "suites/ship/suite.json": { "body": "base/evals/suites/ship/suite.json.tmpl" },
+    "suites/ship/judge.md": { "body": "base/evals/suites/ship/judge.md.tmpl" },
+    "suites/ship/system.md": { "body": "base/evals/suites/ship/system.md.tmpl" }
+  },
   "agents": {
     "backend-developer": {
       "template": "base/agents/backend-developer.md.tmpl",

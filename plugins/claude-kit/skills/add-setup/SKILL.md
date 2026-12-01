@@ -75,7 +75,14 @@ here produces a loop that fails at its first push.
 
 **Ask whether to block new code comments** (`block_comments`, default `false`).
 Nothing in a repo is evidence for it — a codebase with few comments may be a
-habit, not a rule — so it is the one project field asked rather than detected.
+habit, not a rule — so it is one of two project fields asked rather than detected.
+
+**Ask whether to add the skill eval harness** (`evals`, default `false`). Yes
+emits `.claude/evals/`: an A/B runner that replays `/review-pr` or a past `/ship`
+task under two versions of the setup (`local`, `ref:`, `pr:`, `kit:<path>`,
+`dir:`), judges the outputs blind and reports, plus a `/ship` rework scorecard.
+Every run costs real model spend, so it is opt-in; it needs `python3`, `gh` and
+`claude`.
 
 **If the repo git-ignores `docs/plans/` or `docs/qa/`, say so.** The generated
 setup treats them as visible-but-unstaged working artifacts, and an ignore rule
