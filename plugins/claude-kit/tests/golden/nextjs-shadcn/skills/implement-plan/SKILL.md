@@ -30,6 +30,18 @@ Read `docs/plans/$ARGUMENTS.md` and the state file, then:
 .claude/scripts/plan-state.sh $ARGUMENTS set stage=implementing
 ```
 
+**Open the task journal** — the shared page every agent in this run reads and
+appends to (format and read/write rules: `.claude/skills/shared/task-journal.md`).
+Create it with just the title line when it does not exist; on a resumed run it
+already holds earlier agents' sections — keep them. Every delegation below
+passes its **absolute path**.
+
+```bash
+MAIN=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+J="$MAIN/docs/plans/$ARGUMENTS.journal.md"
+[[ -f "$J" ]] || printf '# %s — %s\n' "$ARGUMENTS" "<task title from the plan>" > "$J"
+```
+
 Announce the task counts per area.
 
 **If any `[ ]` boxes are already ticked, this is a resumed run.** Skip the
@@ -50,6 +62,12 @@ Do **not** give it the Tests section. An implementer writing its own tests
 writes tests that agree with what it built, which is the one thing a test must
 not do.
 
+Give it the journal path, with: *"Read it first; before you finish, append your
+`## backend-developer` section — Contract, Decisions with their source, Open."*
+After it returns, **check the journal has its section**. A missing Contract is
+handed back once (it counts as an attempt): the next area builds against it, and
+a run that skips it is back to guessing names.
+
 Then:
 
 ```bash
@@ -58,27 +76,6 @@ Then:
 
 On `FAIL`, hand back **only the reported breakage** — max 3 attempts, counter
 persisted to `verify.backendAttempts` before each one. On a no-retry `CAUSE:`, stop
-immediately and write a stop record; do not route it to an agent.
-
-### Tests
-
-Delegate the **Tests Tasks** to `backend-tester`. Give it the plan path and
-require it to **tick each `[ ]` as it completes it** — that is a hard
-requirement, not bookkeeping. Without it the plan file ends every run looking
-untouched, and nothing downstream can tell what actually got done.
-
-Do **not** give it the Tests section. An implementer writing its own tests
-writes tests that agree with what it built, which is the one thing a test must
-not do.
-
-Then:
-
-```bash
-.claude/scripts/verify.sh quick tests
-```
-
-On `FAIL`, hand back **only the reported breakage** — max 3 attempts, counter
-persisted to `verify.testsAttempts` before each one. On a no-retry `CAUSE:`, stop
 immediately and write a stop record; do not route it to an agent.
 
 ### Frontend
@@ -91,6 +88,12 @@ untouched, and nothing downstream can tell what actually got done.
 Do **not** give it the Tests section. An implementer writing its own tests
 writes tests that agree with what it built, which is the one thing a test must
 not do.
+
+Give it the journal path, with: *"Read it first; before you finish, append your
+`## frontend-developer` section — Contract, Decisions with their source, Open."*
+After it returns, **check the journal has its section**. A missing Contract is
+handed back once (it counts as an attempt): the next area builds against it, and
+a run that skips it is back to guessing names.
 
 Then:
 
@@ -106,6 +109,28 @@ Areas that do not depend on each other may be dispatched in
 parallel in a single message. Never start a dependent area on a failing one.
 
 ## Step 3 — Tests
+
+Delegate the **Tests** tasks to `backend-tester`.
+Give it the plan's Tests section, the Technical Analysis, **the diff produced so
+far**, and the list of files created or modified — it needs to see what was
+built, not what was intended.
+
+Give it the journal path, with: *"Read only the `### Contract` subsections; append
+your `## backend-tester` section — Covered, Not covered (each with its reason), and
+any seam you needed."* **Only the Contract** — never the implementers'
+Decisions, for the same reason it never gets their account of the code.
+
+```bash
+.claude/scripts/verify.sh tests
+```
+
+Same 3-attempt cap, counter in `verify.testsAttempts`.
+
+**A `PASS` is necessary, not sufficient.** The agent's report must contain a
+**case matrix** (including unhappy paths) and a **mapping from cases to diff
+hunks**. If either is missing, hand it back once — that counts as an attempt —
+and stop if it comes back missing again. Tests that coexist with a change
+without covering it pass the gate and prove nothing.
 
 ### The tests gate
 

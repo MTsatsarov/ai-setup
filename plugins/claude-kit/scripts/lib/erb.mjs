@@ -153,11 +153,20 @@ function evaluate(node, scopes, origin, out) {
         // A missing path is falsey for conditionals; that is the whole point of
         // `unless`, and demanding every optional flag be declared everywhere
         // would make fragments depend on axes they know nothing about.
+        //
+        // Except a `.field` of an <% each %> item: every item of a list has the
+        // same shape, so a missing field there is a typo or a field nobody
+        // added — never an optional flag. Swallowing it once made the tester
+        // area render as an implementer in every generated /implement-plan.
         let v;
-        try {
+        if (child.path.startsWith('.') && child.path !== '.') {
           v = resolvePath(child.path, scopes, origin);
-        } catch {
-          v = undefined;
+        } else {
+          try {
+            v = resolvePath(child.path, scopes, origin);
+          } catch {
+            v = undefined;
+          }
         }
         const take = child.type === 'if' ? truthy(v) : !truthy(v);
         if (take) evaluate(child, scopes, origin, out);

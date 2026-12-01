@@ -86,7 +86,7 @@ Two sections are contracts, not formalities:
 **Verification** is read by `/implement-plan` to pick the scope and tier. A plan
 without it makes the loop guess.
 
-**Tests** — the ``
+**Tests** — the `Tests`
 task list — is load-bearing. The only accepted way to skip it is a single line
 reading `None: <reason>`. An empty section is a planning defect and stops the
 run, because "no tests" and "nobody thought about tests" are indistinguishable

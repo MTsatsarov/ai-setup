@@ -41,6 +41,24 @@ never a subset.
 Two passes, as in `/self-check`: enumerate everything first, then write fix
 instructions. Tag each with an area and a fixability.
 
+**Between the passes, reconcile with the task journal.** Take the task id from
+the PR's head branch (`<user>/<ID>/<slug>`) and read
+`$MAIN/<% project.plans_dir %>/<ID>.journal.md` (format:
+`.claude/skills/shared/task-journal.md`). No journal — the PR was not built
+through `/implement-plan` — means skip this. Otherwise, every finding that
+**contradicts a recorded Decision** is marked **deliberate**, with the decision
+and its source beside it. A deliberate finding is neither dropped nor fixed: it
+goes under needs-author-decision so the user sees both sides — often the right
+outcome is a PR description that explains the decision. A Decision whose source
+is `own judgement` protects nothing; a finding against it is an ordinary
+finding. Never reclassify a finding as deliberate on anything but a recorded
+Decision, and never show the journal to the reviewer — this happens after it.
+
+When the user later **skips** a finding at the gate, record it in the journal
+under `## pr-self-check (round r)` → `### Decisions` as
+`` - Leave `<file>:<line>` as it is — <rule> — source: <user>, pr-self-check <date> ``,
+so the next run marks it deliberate instead of raising it again.
+
 ## Step 4 — Write the fix plan
 
 `<% project.plans_dir %>/pr-<PR>-fixes.md`, in the main checkout — never in the
@@ -62,7 +80,9 @@ The report must be the **final message of the turn**.
 
 ## Step 6 — Fix, re-verify, re-review
 
-Delegate by area. Then `.claude/scripts/verify.sh full`. Then dispatch a
+Delegate by area. When the journal exists, pass its absolute path: implementers
+read all of it, the tester only the Contract, and each appends one line per fix
+under `## pr-self-check (round r)`. Then `.claude/scripts/verify.sh full`. Then dispatch a
 **fresh** `pr-reviewer` with the same brief plus `reuse-worktree <path>` —
 round 2 costs a fraction of round 1, which is what makes iterating to zero
 findings affordable. Never continue the round-1 agent: it would re-review

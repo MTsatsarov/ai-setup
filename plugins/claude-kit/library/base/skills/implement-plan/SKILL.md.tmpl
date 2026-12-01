@@ -30,6 +30,18 @@ Read `<% project.plans_dir %>/$ARGUMENTS.md` and the state file, then:
 .claude/scripts/plan-state.sh $ARGUMENTS set stage=implementing
 ```
 
+**Open the task journal** — the shared page every agent in this run reads and
+appends to (format and read/write rules: `.claude/skills/shared/task-journal.md`).
+Create it with just the title line when it does not exist; on a resumed run it
+already holds earlier agents' sections — keep them. Every delegation below
+passes its **absolute path**.
+
+```bash
+MAIN=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+J="$MAIN/<% project.plans_dir %>/$ARGUMENTS.journal.md"
+[[ -f "$J" ]] || printf '# %s — %s\n' "$ARGUMENTS" "<task title from the plan>" > "$J"
+```
+
 Announce the task counts per area.
 
 **If any `[ ]` boxes are already ticked, this is a resumed run.** Skip the
@@ -50,6 +62,12 @@ Do **not** give it the Tests section. An implementer writing its own tests
 writes tests that agree with what it built, which is the one thing a test must
 not do.
 
+Give it the journal path, with: *"Read it first; before you finish, append your
+`## <% .agent %>` section — Contract, Decisions with their source, Open."*
+After it returns, **check the journal has its section**. A missing Contract is
+handed back once (it counts as an attempt): the next area builds against it, and
+a run that skips it is back to guessing names.
+
 Then:
 
 ```bash
@@ -69,6 +87,11 @@ parallel in a single message. Never start a dependent area on a failing one.
 Give it the plan's Tests section, the Technical Analysis, **the diff produced so
 far**, and the list of files created or modified — it needs to see what was
 built, not what was intended.
+
+Give it the journal path, with: *"Read only the `### Contract` subsections; append
+your `## <% .agent %>` section — Covered, Not covered (each with its reason), and
+any seam you needed."* **Only the Contract** — never the implementers'
+Decisions, for the same reason it never gets their account of the code.
 
 ```bash
 .claude/scripts/verify.sh tests

@@ -251,6 +251,10 @@
     "stop-record": {
       "body": "base/skills/shared/stop-record.md.tmpl"
     },
+    "task-journal": {
+      "body": "base/skills/shared/task-journal.md.tmpl",
+      "$comment": "The record that travels between agents that each start with an empty context: the backend's Contract and Decisions, what the tester covered, what review fixes changed. The reviewer never reads it; the tester reads only the Contract."
+    },
     "run-report": {
       "body": "base/skills/shared/run-report.md.tmpl"
     },

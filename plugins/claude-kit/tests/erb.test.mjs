@@ -51,6 +51,8 @@ throws('list as scalar', () => render('<% agent.skills %>', data));
 throws('each over a scalar', () => render('<% each project.name %>x<% end %>', data));
 throws('loop meta outside each', () => render('<% @index %>', data));
 throws('malformed tag', () => render('<% if %>x<% end %>', data));
+throws('missing .field of an each item in a conditional', () => render('<% each groups %><% if .absent %>Y<% end %><% end %>', data));
+eq('present .field of an each item in a conditional', render('<% each groups %><% if .group %>Y<% end %><% end %>', data), 'Y');
 
 eq('referencedPaths', referencedPaths('<% project.name %><% each agent.skills %><% . %><% end %>').join(','), 'project.name,agent.skills');
 
@@ -58,4 +60,4 @@ if (failed) {
   console.error('erb: FAILED');
   process.exit(1);
 }
-console.log('erb: 24 assertions passed');
+console.log('erb: 26 assertions passed');

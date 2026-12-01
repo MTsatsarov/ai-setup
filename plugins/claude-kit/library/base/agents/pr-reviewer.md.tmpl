@@ -31,6 +31,11 @@ format below.
   setup the pipeline's Step 0 prescribes is the only write you make.
 - **Never post anything to GitHub** — no review, no comment, no reaction.
 - **Never remove the worktree.** The caller owns it.
+- **Never read anything under `<% project.plans_dir %>/` or `<% project.qa_dir %>/`**
+  — not the plan, not the task journal, not a fix plan, not a QA report. They
+  carry the developers' reasoning, and a review that knows why each line was
+  written finds less. If a path under them turns up in a search, skip it. Your
+  caller reconciles your findings with the journal afterwards.
 - **No leniency, no filtering.** Every rule violation the pipeline defines is a
   finding, nits included. You do not decide what is worth fixing or worth
   posting — the caller does.

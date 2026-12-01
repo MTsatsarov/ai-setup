@@ -517,6 +517,11 @@ export function resolvePlan(answersDoc) {
     agent: agentName,
     match,
     attempts: `verify.${id}Attempts`,
+    // Read by every template that treats the tester differently from the
+    // implementers. It was missing once, and erb renders a missing `.field`
+    // inside an <% each %> as falsy: /implement-plan dispatched the tester as
+    // an implementer and its Tests step rendered empty, with no error anywhere.
+    is_tests: id === 'tests',
   });
 
   vars.areas = [

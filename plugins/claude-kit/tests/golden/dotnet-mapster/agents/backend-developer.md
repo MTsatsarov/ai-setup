@@ -37,6 +37,9 @@ Prefer the LSP tool over grep when you need precise code intelligence:
 
 Grep is still fine for fuzzy/text searches (localization keys, string literals, similar patterns).
 
+## Task journal
+When you are given a journal path (`docs/plans/<ID>.journal.md`), read it before you start. Before you finish, append a `## backend-developer` section — **Contract** (every endpoint, request/response shape and field, permission, user-facing string key, migration you added or changed), **Decisions** (each with its source: the task, a comment on it, the plan, or own judgement) and **Open**. Another agent builds against your Contract, so a name missing there is a name it has to guess. Format: `.claude/skills/shared/task-journal.md`. Append only; never copy journal text into a commit message or PR text.
+
 ## Workflow
 1. Read the implementation plan provided
 2. Apply the patterns from your loaded skills

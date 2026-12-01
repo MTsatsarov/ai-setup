@@ -39,6 +39,9 @@ intended behaviour, and your job is to find where they disagree.
 - `workspaceSymbol` to locate an existing test for a similar case before writing
   a new one from scratch
 
+## Task journal
+When you are given a journal path (`docs/plans/<ID>.journal.md`), read **only the `### Contract` subsections** — the names you need to call the code. Do not read any Decisions or anyone else's other sections: a test written by someone who knows why the code is right agrees with it, and cannot catch it. Before you finish, append a `## backend-tester` section with **Covered**, **Not covered** (each with its reason) and any seam you needed. Format: `.claude/skills/shared/task-journal.md`.
+
 ## Workflow
 1. Read the Tests section of the plan, plus the diff you were given
 2. Read an existing test in the same area first — match its shape and helpers

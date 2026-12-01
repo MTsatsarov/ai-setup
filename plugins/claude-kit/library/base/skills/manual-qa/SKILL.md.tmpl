@@ -49,6 +49,17 @@ between dispatches.
 Write the numbered cases **before driving anything**, per `qa-test-plan.md` §1.
 Ask any batched expectation questions now.
 
+**Read the task journal** when there is a task id: `$MAIN/<% project.plans_dir %>/<ID>.journal.md`
+(format: `.claude/skills/shared/task-journal.md`; `$MAIN` is the main checkout). It
+holds the backend's Contract and Decisions, what the tester covered and left
+uncovered, and what `/pr-self-check` fixed or left open. Every Decision the UI can
+reach becomes a case proving it; every **Not covered** row and every open or
+deliberate review finding gets a case — those are the paths no automated check
+has looked at. **The task still wins:** a Decision that contradicts an acceptance
+criterion is a case expecting what the *criterion* says, reported as an issue.
+After the report, append a `## manual-qa` section: the counts, the report path,
+and one line per FAIL.
+
 ## Step 4 — Dispatch
 
 Hand the `qa-web` agent the plan, the `ORIGIN:`, and the auth context. It is a
