@@ -9,6 +9,7 @@
   },
   "vars": {
     "name": "React (Vite)",
+    "version": "React 19 / Vite 8", "cli_version": "9.4.0",
     "app_dir": "apps/web",
     "src_dir": "apps/web/src",
     "component_dir": "apps/web/src/components",
@@ -50,17 +51,17 @@
     }
   },
   "scaffold": {
-    "$comment": "VERIFICATION NOTE: scaffolded and built on Node 22.16 (Jul 2026). create-vite ships React 19.2 / Vite 8.1 / TS 6.0. Config files are staged under .claude-kit/scaffold via pre-conventions and copied into apps/web AFTER create-vite but BEFORE the ui-kit step, because shadcn init (a ui-kit command) needs the Vite config, Tailwind and the @/* alias already present — post-conventions run too late. TS 6.0 deprecates baseUrl, so tsconfig.app.json uses paths without it; the root tsconfig carries baseUrl+paths (it has files:[] so no deprecation) solely so shadcn resolves @ to src. The Vite tsconfig also enables erasableSyntaxOnly (no TS parameter properties).",
+    "$comment": "PINNED: create-vite 9.4.0 (React 19 / Vite 8 template) plus exact versions for every added dependency; verified scaffolded and built on Node 24.19 (Dec 2026). Config files are staged under .claude-kit/scaffold via pre-conventions and copied into apps/web AFTER create-vite but BEFORE the ui-kit step, because shadcn init (a ui-kit command) needs the Vite config, Tailwind and the @/* alias already present — post-conventions run too late. TS 6.0 deprecates baseUrl, so tsconfig.app.json uses paths without it; the root tsconfig carries baseUrl+paths (it has files:[] so no deprecation) solely so shadcn resolves @ to src. The Vite tsconfig also enables erasableSyntaxOnly (no TS parameter properties).",
     "commands": [
       {
         "run": "mkdir -p apps",
         "note": "create-vite needs the parent dir to exist"
       },
       {
-        "run": "npm create vite@latest apps/web -- --template react-ts"
+        "run": "npm create vite@<% frontend-framework.cli_version %> apps/web -- --template react-ts"
       },
       {
-        "run": "npm --prefix apps/web install react-router-dom tailwindcss @tailwindcss/vite react-hook-form zod @hookform/resolvers"
+        "run": "npm --prefix apps/web install react-router-dom@7.18.7 tailwindcss@4.3.5 @tailwindcss/vite@4.3.5 react-hook-form@7.92.0 zod@4.6.7 @hookform/resolvers@7.0.10"
       },
       {
         "run": "cp .claude-kit/scaffold/react-vite/vite.config.ts apps/web/vite.config.ts && cp .claude-kit/scaffold/react-vite/tsconfig.json apps/web/tsconfig.json && cp .claude-kit/scaffold/react-vite/tsconfig.app.json apps/web/tsconfig.app.json && cp .claude-kit/scaffold/react-vite/index.css apps/web/src/index.css",

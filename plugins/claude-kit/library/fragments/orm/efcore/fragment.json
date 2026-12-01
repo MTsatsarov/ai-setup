@@ -16,6 +16,7 @@
   },
   "vars": {
     "name": "Entity Framework Core",
+    "efcore_version": "10.0.15", "npgsql_version": "10.0.4",
     "schema_dir": "src/<% project.pascal %>.Api/Features",
     "config_dir": "src/<% project.pascal %>.Api/Data/Configurations",
     "migrations_dir": "src/<% project.pascal %>.Api/Data/Migrations",
@@ -82,17 +83,17 @@
     "$comment": "Verified against the .NET 10 SDK with EF Core 10 and Npgsql 10.",
     "commands": [
       {
-        "run": "dotnet add src/<% project.pascal %>.Api package Microsoft.EntityFrameworkCore"
+        "run": "dotnet add src/<% project.pascal %>.Api package Microsoft.EntityFrameworkCore --version <% orm.efcore_version %>"
       },
       {
-        "run": "dotnet add src/<% project.pascal %>.Api package Microsoft.EntityFrameworkCore.Design"
+        "run": "dotnet add src/<% project.pascal %>.Api package Microsoft.EntityFrameworkCore.Design --version <% orm.efcore_version %>"
       },
       {
-        "run": "dotnet add src/<% project.pascal %>.Api package Npgsql.EntityFrameworkCore.PostgreSQL"
+        "run": "dotnet add src/<% project.pascal %>.Api package Npgsql.EntityFrameworkCore.PostgreSQL --version <% orm.npgsql_version %>"
       },
       {
-        "run": "dotnet tool install --global dotnet-ef",
-        "note": "skip if already installed; `dotnet tool update --global dotnet-ef` to refresh"
+        "run": "dotnet new tool-manifest && dotnet tool install dotnet-ef --version <% orm.efcore_version %>",
+        "note": "a repo-local tool, pinned to the EF Core version: `dotnet ef` matches the runtime packages, and a fresh clone gets it with `dotnet tool restore`"
       }
     ],
     "conventions": [

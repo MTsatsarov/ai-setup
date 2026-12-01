@@ -1,8 +1,8 @@
 ## Project: Mapster Shop
 
 ### Tech Stack
-- **Backend:** ASP.NET Core (C#) — source at `src/MapsterShop.Api`, one folder per feature under `Features/`
-- **ORM:** Entity Framework Core, PostgreSQL — entities beside their feature, EF configurations at `src/MapsterShop.Api/Data/Configurations`, generated migrations at `src/MapsterShop.Api/Data/Migrations` (never hand-edited)
+- **Backend:** ASP.NET Core on .NET 10 (C#) — source at `src/MapsterShop.Api`, one folder per feature under `Features/`
+- **ORM:** Entity Framework Core 10.0.15, PostgreSQL — entities beside their feature, EF configurations at `src/MapsterShop.Api/Data/Configurations`, generated migrations at `src/MapsterShop.Api/Data/Migrations` (never hand-edited)
 - **Auth:** JWT bearer tokens — stateless, sent in the `Authorization` header
 - **Mapping:** Mapster — one `IRegister` per feature, reads projected with `ProjectToType`
 

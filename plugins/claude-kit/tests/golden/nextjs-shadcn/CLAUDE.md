@@ -1,12 +1,12 @@
 ## Project: Nextjs shadcn
 
 ### Tech Stack
-- **Backend:** NestJS (TypeScript) — source at `apps/api/src`, one folder per feature
-- **ORM:** Drizzle ORM, PostgreSQL — schema at `apps/api/src/db/schema`, generated migrations at `apps/api/drizzle` (never hand-edited)
+- **Backend:** NestJS 11 (TypeScript) — source at `apps/api/src`, one folder per feature
+- **ORM:** Drizzle ORM 0.45.4, PostgreSQL — schema at `apps/api/src/db/schema`, generated migrations at `apps/api/drizzle` (never hand-edited)
 - **Auth:** JWT bearer tokens — stateless, sent in the `Authorization` header
 - **Authorization:** role-based (RBAC) — deny-by-default, roles checked declaratively at the endpoint
 - **Mapping:** manual mapping — responses shaped by an explicit projection, computed fields via a pure mapper
-- **Frontend:** Next.js (App Router) — source at `apps/web/src`, styled with shadcn/ui + Tailwind
+- **Frontend:** Next.js 16 (App Router) — source at `apps/web/src`, styled with shadcn/ui + Tailwind
 
 ### Key Rules
 - Backend and frontend are **separate concerns** — never mix them in a single agent

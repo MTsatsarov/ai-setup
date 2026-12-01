@@ -1,1 +1,1 @@
-- **Frontend:** <% frontend-framework.name %> (App Router) — source at `<% frontend-framework.src_dir %>`, styled with <% ui-kit.name %>
+- **Frontend:** <% frontend-framework.name %> <% frontend-framework.version %> (App Router) — source at `<% frontend-framework.src_dir %>`, styled with <% ui-kit.name %>

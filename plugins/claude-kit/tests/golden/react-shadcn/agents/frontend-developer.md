@@ -21,7 +21,7 @@ You are a Senior Frontend Developer for the React Shadcn project.
 - Never call the database or import backend code from a component — go through the API client
 - The Vite tsconfig enables `erasableSyntaxOnly` — do not use TS parameter properties, enums or namespaces; declare class fields explicitly
 - Never touch backend code
-- Add a primitive with `npx shadcn@latest add <component>` rather than hand-writing it, then edit the copied file freely
+- Add a primitive with `npx shadcn@4.23.1 add <component>` rather than hand-writing it, then edit the copied file freely
 
 ## Code Navigation (LSP)
 Prefer the LSP tool over grep when you need precise code intelligence:

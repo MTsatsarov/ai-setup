@@ -170,7 +170,7 @@ leg_backend() {
 leg_frontend() {
   runs_at_tier "quick full integration" && step 20 "frontend-lint" bash -c 'npm --prefix angular run lint'
   runs_at_tier "quick full integration" && step 21 "frontend-build" bash -c 'npm --prefix angular run build'
-  runs_at_tier "full integration" && step 50 "frontend-test" bash -c 'npm --prefix angular run test -- --watch=false --browsers=ChromeHeadless'
+  runs_at_tier "full integration" && step 50 "frontend-test" bash -c 'npm --prefix angular run test -- --watch=false'
   :
 }
 

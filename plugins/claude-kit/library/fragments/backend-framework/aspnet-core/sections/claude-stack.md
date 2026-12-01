@@ -1,1 +1,1 @@
-- **Backend:** <% backend.name %> (C#) — source at `<% backend.src_dir %>`, one folder per feature under `Features/`
+- **Backend:** <% backend.name %> on .NET <% backend.version %> (C#) — source at `<% backend.src_dir %>`, one folder per feature under `Features/`

@@ -9,6 +9,7 @@
 
   "vars": {
     "name": "Mapster",
+    "package_version": "10.0.14",
     "quality_checks": ["Reads use `ProjectToType<TDto>()` rather than loading a collection of entities and mapping it in memory"],
     "crud_usings": "using Mapster;",
     "crud_ctor_params": "AppDbContext db",
@@ -25,5 +26,5 @@
     "backend-models#mapping": "sections/models-mapping.md",
     "claude-md#stack": "sections/claude-stack.md"
   },
-  "scaffold": { "commands": [{ "run": "dotnet add src/<% project.pascal %>.Api package Mapster" }] }
+  "scaffold": { "commands": [{ "run": "dotnet add src/<% project.pascal %>.Api package Mapster --version <% mapping.package_version %>" }] }
 }

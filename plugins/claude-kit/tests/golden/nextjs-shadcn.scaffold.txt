@@ -4,19 +4,19 @@ Written first (1) — commands below depend on these:
   package.json
 
 Commands (10) — run in order, stopping at the first failure:
-   1. npx -y @nestjs/cli@latest new apps/api --skip-git --skip-install --package-manager npm
+   1. npx -y @nestjs/cli@11.0.24 new apps/api --skip-git --skip-install --package-manager npm
       note: creates apps/api under the root workspaces package.json written in the pre phase
    2. npm install --workspaces --include-workspace-root
-   3. npm install --workspace apps/api @nestjs/swagger class-validator class-transformer
+   3. npm install --workspace apps/api @nestjs/swagger@11.4.8 class-validator@0.15.1 class-transformer@0.5.1
    4. rm -f apps/api/src/app.controller.ts apps/api/src/app.service.ts apps/api/src/app.controller.spec.ts
       note: the CLI's sample controller/service are replaced by the first real feature; the app.module.ts convention below drops the imports they left behind
-   5. npm install --workspace apps/api drizzle-orm pg
-   6. npm install --workspace apps/api -D drizzle-kit @types/pg
+   5. npm install --workspace apps/api drizzle-orm@0.45.4 pg@8.23.1
+   6. npm install --workspace apps/api -D drizzle-kit@0.31.11 @types/pg@8.23.1
    7. mkdir -p apps
       note: create-next-app refuses to write into a path whose parent does not exist
-   8. npx create-next-app@latest apps/web --ts --app --tailwind --eslint --src-dir --use-npm --disable-git --yes
-   9. npx shadcn@latest init -d -y
-  10. npm --prefix apps/web install @base-ui/react class-variance-authority clsx tailwind-merge tw-animate-css shadcn @fontsource-variable/geist lucide-react
+   8. npx create-next-app@16.4.6 apps/web --ts --app --tailwind --eslint --src-dir --use-npm --disable-git --yes
+   9. npx shadcn@4.23.1 init -d -y
+  10. npm --prefix apps/web install @base-ui/react@1.9.0 class-variance-authority@0.7.1 clsx@2.1.1 tailwind-merge@3.7.2 tw-animate-css@1.4.0 shadcn@4.23.1 @fontsource-variable/geist@5.3.0 lucide-react@1.85.0
 
 Convention files (10) — rendered from the library, then written:
   apps/api/src/main.ts
