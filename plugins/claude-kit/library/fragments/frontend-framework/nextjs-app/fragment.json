@@ -9,6 +9,7 @@
   },
   "vars": {
     "name": "Next.js",
+    "version": "16", "cli_version": "16.4.6",
     "app_dir": "apps/web",
     "src_dir": "apps/web/src",
     "component_dir": "apps/web/src/components",
@@ -56,7 +57,7 @@
         "note": "create-next-app refuses to write into a path whose parent does not exist"
       },
       {
-        "run": "npx create-next-app@latest apps/web --ts --app --tailwind --eslint --src-dir --use-npm --disable-git --yes"
+        "run": "npx create-next-app@<% frontend-framework.cli_version %> apps/web --ts --app --tailwind --eslint --src-dir --use-npm --disable-git --yes"
       }
     ],
     "conventions": [

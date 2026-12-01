@@ -6,7 +6,7 @@ description: Use when adding or styling UI with shadcn/ui — installing primiti
 # Skill: UI Components (shadcn/ui)
 
 ## Key Concept
-shadcn is **not a dependency**. `npx shadcn@latest add button` copies a real `.tsx` file into
+shadcn is **not a dependency**. `npx shadcn@<% ui-kit.version %> add button` copies a real `.tsx` file into
 `<% ui-kit.component_root %>`, and from that moment it is your source — commit it, read it, edit it.
 
 That is the whole idea, and it changes the rules: there is no upstream version to upgrade and no
@@ -16,7 +16,7 @@ prop API to work around. If a primitive is wrong for this project, change the fi
 
 ```bash
 <% ui-kit.add_cmd %>
-# e.g. npx shadcn@latest add button input label dialog
+# e.g. npx shadcn@<% ui-kit.version %> add button input label dialog
 ```
 
 Add primitives as you need them. Do not pre-install the catalogue — every copied file is code you

@@ -24,6 +24,10 @@ cd <% orm.migration_cwd %>
 This diffs the model against `AppDbContextModelSnapshot.cs`, writes a timestamped migration into
 `Data/Migrations/`, and updates the snapshot. It does **not** touch the database.
 
+`dotnet ef` is a repo-local tool pinned to EF Core <% orm.efcore_version %> in `.config/dotnet-tools.json`.
+On a fresh clone, or when `dotnet ef` is "not found", run `dotnet tool restore` first. Never install
+it globally — a global `dotnet-ef` of another version is what produces a snapshot the runtime rejects.
+
 ### Apply pending migrations
 ```bash
 dotnet ef database update

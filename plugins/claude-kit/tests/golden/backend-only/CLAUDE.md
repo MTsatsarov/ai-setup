@@ -1,8 +1,8 @@
 ## Project: Backend Only
 
 ### Tech Stack
-- **Backend:** NestJS (TypeScript) — source at `apps/api/src`, one folder per feature
-- **ORM:** Drizzle ORM, PostgreSQL — schema at `apps/api/src/db/schema`, generated migrations at `apps/api/drizzle` (never hand-edited)
+- **Backend:** NestJS 11 (TypeScript) — source at `apps/api/src`, one folder per feature
+- **ORM:** Drizzle ORM 0.45.4, PostgreSQL — schema at `apps/api/src/db/schema`, generated migrations at `apps/api/drizzle` (never hand-edited)
 - **Mapping:** manual mapping — responses shaped by an explicit projection, computed fields via a pure mapper
 
 ### Key Rules

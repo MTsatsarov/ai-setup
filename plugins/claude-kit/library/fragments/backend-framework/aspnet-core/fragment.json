@@ -10,6 +10,7 @@
   },
   "vars": {
     "name": "ASP.NET Core",
+    "version": "10", "swashbuckle_version": "10.3.1",
     "src_dir": "src/<% project.pascal %>.Api",
     "app_dir": "src/<% project.pascal %>.Api",
     "common_dir": "src/<% project.pascal %>.Api/Common",
@@ -71,19 +72,22 @@
     }
   },
   "scaffold": {
-    "$comment": "Verified against the .NET 10 SDK. Note `dotnet new sln` now emits a .slnx (XML) file, not .sln — so the verify command must let dotnet auto-discover the solution rather than naming a .sln path.",
+    "$comment": "PINNED to .NET 10 (LTS): `dotnet new webapi --framework net10.0` so a machine with a newer SDK still produces a net10 project, and every package carries --version. Unpinned, `dotnet add package` resolves to the newest major — EF Core/Npgsql 11 target net11 only and fail to restore on net10, and Swashbuckle 11 pulls Microsoft.OpenApi 3.x, which breaks the net10 template's Microsoft.AspNetCore.OpenApi source generator (CS0200 on IOpenApiMediaType.Example) — so Swashbuckle stays on 10.x (Microsoft.OpenApi 2.7.x, which also lifts the template's vulnerable 2.0.0). Note `dotnet new sln` emits a .slnx (XML) file, not .sln — so the verify command lets dotnet auto-discover the solution rather than naming a .sln path.",
+    "requires": {
+      "dotnet": "10.0.100"
+    },
     "commands": [
       {
         "run": "dotnet new sln --name <% project.pascal %>"
       },
       {
-        "run": "dotnet new webapi --use-controllers --name <% project.pascal %>.Api --output src/<% project.pascal %>.Api"
+        "run": "dotnet new webapi --framework net<% backend-framework.version %>.0 --use-controllers --name <% project.pascal %>.Api --output src/<% project.pascal %>.Api"
       },
       {
         "run": "dotnet sln add src/<% project.pascal %>.Api/<% project.pascal %>.Api.csproj"
       },
       {
-        "run": "dotnet add src/<% project.pascal %>.Api package Swashbuckle.AspNetCore"
+        "run": "dotnet add src/<% project.pascal %>.Api package Swashbuckle.AspNetCore --version <% backend-framework.swashbuckle_version %>"
       },
       {
         "run": "rm -f src/<% project.pascal %>.Api/WeatherForecast.cs src/<% project.pascal %>.Api/Controllers/WeatherForecastController.cs",

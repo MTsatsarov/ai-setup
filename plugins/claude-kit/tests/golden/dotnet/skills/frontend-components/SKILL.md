@@ -27,27 +27,25 @@ defeat tree-shaking.
 
 ## Setup
 
-PrimeNG needs a theme provider and the animations provider. Both live in `app.config.ts`:
+PrimeNG needs a theme provider. It lives in `app.config.ts`:
 
 ```ts
 // angular/src/app/app.config.ts
 import { providePrimeNG } from 'primeng/config';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import Aura from '@primeuix/themes/aura';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
     provideHttpClient(),
-    provideAnimationsAsync(),
     providePrimeNG({ theme: { preset: Aura } }),
   ],
 };
 ```
 
-`@angular/animations` is a peer dependency PrimeNG needs but the Angular CLI starter does not
-install. It is added explicitly at scaffold time — if `npm install primeng` ever fails to resolve
-on a fresh project, a missing `@angular/animations` is why.
+PrimeNG 21.1.10 animates through `@primeuix/motion`, not `@angular/animations` — do not add
+`provideAnimationsAsync()`, it is deprecated and PrimeNG no longer needs it. `@angular/cdk` is a
+peer dependency the Angular CLI starter does not install; it is added explicitly at scaffold time.
 
 ## Common components
 

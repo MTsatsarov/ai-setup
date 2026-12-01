@@ -9,6 +9,7 @@
 
   "vars": {
     "name": "AutoMapper",
+    "package_version": "17.0.0",
     "quality_checks": ["Reads use `ProjectTo<TDto>` rather than loading a collection of entities and mapping it in memory"],
     "crud_usings": "using AutoMapper;\nusing AutoMapper.QueryableExtensions;",
     "crud_ctor_params": "AppDbContext db, IMapper mapper",
@@ -25,5 +26,5 @@
     "backend-models#mapping": "sections/models-mapping.md",
     "claude-md#stack": "sections/claude-stack.md"
   },
-  "scaffold": { "commands": [{ "run": "dotnet add src/<% project.pascal %>.Api package AutoMapper" }] }
+  "scaffold": { "commands": [{ "run": "dotnet add src/<% project.pascal %>.Api package AutoMapper --version <% mapping.package_version %>" }] }
 }

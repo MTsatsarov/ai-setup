@@ -24,6 +24,10 @@ dotnet ef migrations add <MigrationName> --output-dir Data/Migrations
 This diffs the model against `AppDbContextModelSnapshot.cs`, writes a timestamped migration into
 `Data/Migrations/`, and updates the snapshot. It does **not** touch the database.
 
+`dotnet ef` is a repo-local tool pinned to EF Core 10.0.15 in `.config/dotnet-tools.json`.
+On a fresh clone, or when `dotnet ef` is "not found", run `dotnet tool restore` first. Never install
+it globally — a global `dotnet-ef` of another version is what produces a snapshot the runtime rejects.
+
 ### Apply pending migrations
 ```bash
 dotnet ef database update

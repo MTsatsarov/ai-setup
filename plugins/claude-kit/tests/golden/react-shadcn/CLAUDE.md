@@ -1,12 +1,12 @@
 ## Project: React Shadcn
 
 ### Tech Stack
-- **Backend:** ASP.NET Core (C#) — source at `src/ReactShadcn.Api`, one folder per feature under `Features/`
-- **ORM:** Entity Framework Core, PostgreSQL — entities beside their feature, EF configurations at `src/ReactShadcn.Api/Data/Configurations`, generated migrations at `src/ReactShadcn.Api/Data/Migrations` (never hand-edited)
+- **Backend:** ASP.NET Core on .NET 10 (C#) — source at `src/ReactShadcn.Api`, one folder per feature under `Features/`
+- **ORM:** Entity Framework Core 10.0.15, PostgreSQL — entities beside their feature, EF configurations at `src/ReactShadcn.Api/Data/Configurations`, generated migrations at `src/ReactShadcn.Api/Data/Migrations` (never hand-edited)
 - **Auth:** JWT bearer tokens — stateless, sent in the `Authorization` header
 - **Authorization:** role-based (RBAC) — deny-by-default, roles checked declaratively at the endpoint
 - **Mapping:** AutoMapper — one `Profile` per feature, reads projected with `ProjectTo`
-- **Frontend:** React (Vite) — client-rendered SPA, source at `apps/web/src`, styled with shadcn/ui + Tailwind
+- **Frontend:** React (Vite) (React 19 / Vite 8) — client-rendered SPA, source at `apps/web/src`, styled with shadcn/ui + Tailwind
 
 ### Key Rules
 - Backend and frontend are **separate concerns** — never mix them in a single agent

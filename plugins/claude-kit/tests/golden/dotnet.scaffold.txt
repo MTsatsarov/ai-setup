@@ -1,23 +1,26 @@
 Would scaffold into /tmp/kit-golden
 
 Requires:
-  node >= 22.22.3  (frontend-framework/angular)
+  dotnet >= 10.0.100  (backend-framework/aspnet-core)
+  node >= 20.19.0  (frontend-framework/angular)
 
-Commands (12) — run in order, stopping at the first failure:
+Commands (13) — run in order, stopping at the first failure:
    1. dotnet new sln --name DemoCRM
-   2. dotnet new webapi --use-controllers --name DemoCRM.Api --output src/DemoCRM.Api
+   2. dotnet new webapi --framework net10.0 --use-controllers --name DemoCRM.Api --output src/DemoCRM.Api
    3. dotnet sln add src/DemoCRM.Api/DemoCRM.Api.csproj
-   4. dotnet add src/DemoCRM.Api package Swashbuckle.AspNetCore
+   4. dotnet add src/DemoCRM.Api package Swashbuckle.AspNetCore --version 10.3.1
    5. rm -f src/DemoCRM.Api/WeatherForecast.cs src/DemoCRM.Api/Controllers/WeatherForecastController.cs
       note: the template's sample endpoint is replaced by the first real feature
-   6. dotnet add src/DemoCRM.Api package Microsoft.EntityFrameworkCore
-   7. dotnet add src/DemoCRM.Api package Microsoft.EntityFrameworkCore.Design
-   8. dotnet add src/DemoCRM.Api package Npgsql.EntityFrameworkCore.PostgreSQL
-   9. dotnet tool install --global dotnet-ef
-      note: skip if already installed; `dotnet tool update --global dotnet-ef` to refresh
-  10. dotnet add src/DemoCRM.Api package AutoMapper
-  11. npx -y @angular/cli@latest new demo-crm-web --directory angular --routing --style=scss --skip-git --package-manager npm --defaults
-  12. npm install primeng @primeuix/themes @angular/animations
+   6. dotnet add src/DemoCRM.Api package Microsoft.EntityFrameworkCore --version 10.0.15
+   7. dotnet add src/DemoCRM.Api package Microsoft.EntityFrameworkCore.Design --version 10.0.15
+   8. dotnet add src/DemoCRM.Api package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.4
+   9. dotnet new tool-manifest && dotnet tool install dotnet-ef --version 10.0.15
+      note: a repo-local tool, pinned to the EF Core version: `dotnet ef` matches the runtime packages, and a fresh clone gets it with `dotnet tool restore`
+  10. dotnet add src/DemoCRM.Api package AutoMapper --version 17.0.0
+  11. npx -y @angular/cli@21.2.31 new demo-crm-web --directory angular --routing --style=scss --skip-git --package-manager npm --defaults
+  12. npx ng add angular-eslint@21.4.0 --skip-confirmation
+      note: the CLI starter has no linter; verify.sh runs `npm run lint`
+  13. npm install primeng@21.1.10 @primeuix/themes@2.0.3 @angular/cdk@21.2.14
 
 Convention files (7) — rendered from the library, then written:
   src/DemoCRM.Api/Common/Entities/AuditedEntity.cs

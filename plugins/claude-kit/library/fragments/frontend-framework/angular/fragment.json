@@ -9,6 +9,7 @@
   },
   "vars": {
     "name": "Angular",
+    "version": "21", "cli_version": "21.2.31",
     "app_dir": "angular",
     "src_dir": "angular/src",
     "component_dir": "angular/src/app",
@@ -49,13 +50,18 @@
     }
   },
   "scaffold": {
-    "$comment": "The Angular CLI enforces a Node floor and refuses to start below it, so that floor is declared in `requires` and checked before any command runs. @angular/animations is installed explicitly because the CLI starter omits it while PrimeNG peer-depends on it. VERIFICATION NOTE: this exact @latest combination was NOT executed during authoring — the authoring machine had Node 22.16, below the CLI floor. The equivalent shape was verified pinned to Angular 20 + PrimeNG 20 + @angular/animations@^20.3.0, which installed and built cleanly.",
+    "$comment": "PINNED to Angular 21 (LTS), not 22: PrimeNG 22 adds a commercial license verifier (@primeui/license-manager) as a runtime dependency, and Angular 22 has no PrimeNG release without it. Angular 21's starter is zoneless (no zone.js, no provideZoneChangeDetection — the app.config.ts convention matches), tests with Vitest + jsdom via @angular/build:unit-test (so no --browsers flag), and ships no linter — angular-eslint is added so verify.sh's `npm run lint` has something to run. The CLI's Node floor (^20.19 || ^22.12 || >=24) is declared in `requires`. VERIFIED end to end on Node 24.19 (Dec 2026): scaffold, lint, build and test pass with PrimeNG 21. To bump: change cli_version + the primeng/cdk/themes/angular-eslint pins together, to one Angular major.",
     "requires": {
-      "node": "22.22.3"
+      "node": "20.19.0"
     },
     "commands": [
       {
-        "run": "npx -y @angular/cli@latest new <% project.slug %>-web --directory angular --routing --style=scss --skip-git --package-manager npm --defaults"
+        "run": "npx -y @angular/cli@<% frontend-framework.cli_version %> new <% project.slug %>-web --directory angular --routing --style=scss --skip-git --package-manager npm --defaults"
+      },
+      {
+        "run": "npx ng add angular-eslint@21.4.0 --skip-confirmation",
+        "cwd": "angular",
+        "note": "the CLI starter has no linter; verify.sh runs `npm run lint`"
       }
     ],
     "conventions": [
@@ -99,7 +105,7 @@
           "full",
           "integration"
         ],
-        "run": "npm --prefix angular run test -- --watch=false --browsers=ChromeHeadless"
+        "run": "npm --prefix angular run test -- --watch=false"
       }
     ],
     "err_patterns": [

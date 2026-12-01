@@ -1,1 +1,1 @@
-- **Frontend:** <% frontend-framework.name %> (standalone components) — source at `<% frontend-framework.src_dir %>`, styled with <% ui-kit.name %>
+- **Frontend:** <% frontend-framework.name %> <% frontend-framework.version %> (standalone components, zoneless, signals) — source at `<% frontend-framework.src_dir %>`, styled with <% ui-kit.name %>

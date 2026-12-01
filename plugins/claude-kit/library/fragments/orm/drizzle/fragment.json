@@ -16,6 +16,7 @@
   },
   "vars": {
     "name": "Drizzle ORM",
+    "version": "0.45.4", "kit_version": "0.31.11",
     "schema_dir": "apps/api/src/db/schema",
     "migrations_dir": "apps/api/drizzle",
     "migration_cmd": "npx drizzle-kit generate --name <migration_name>",
@@ -80,10 +81,10 @@
     "$comment": "Verified end to end: after these steps `drizzle-kit generate` produces correct SQL (audit columns, FK with ON DELETE restrict, indexes), the app compiles against the CRUD base, boots, and serves Swagger. tsconfig.build.json is overridden because drizzle.config.ts sits beside src/ and would otherwise widen the TS rootDir, emitting dist/src/main.js and breaking NestJS's own `start:prod` (`node dist/main`).",
     "commands": [
       {
-        "run": "npm install --workspace apps/api drizzle-orm pg"
+        "run": "npm install --workspace apps/api drizzle-orm@<% orm.version %> pg@8.23.1"
       },
       {
-        "run": "npm install --workspace apps/api -D drizzle-kit @types/pg"
+        "run": "npm install --workspace apps/api -D drizzle-kit@<% orm.kit_version %> @types/pg@8.23.1"
       }
     ],
     "conventions": [

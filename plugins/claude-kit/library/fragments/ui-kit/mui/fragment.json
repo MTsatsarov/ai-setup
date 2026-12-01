@@ -6,6 +6,7 @@
   "description": "Material UI (MUI) component suite for React, with Emotion styling.",
   "vars": {
     "name": "Material UI",
+    "version": "9.6.0",
     "add_cmd": "import { Button } from '@mui/material'",
     "component_root": "@mui/material",
     "form_imports": "import { Button, TextField } from '@mui/material';",
@@ -39,10 +40,10 @@
     }
   },
   "scaffold": {
-    "$comment": "VERIFICATION NOTE: built on Node 22.16 (Jul 2026) on both React (Vite 8) and Next.js 16. @mui/material-nextjs v9 exports v13..v16-appRouter; the provider var pins v16-appRouter because create-next-app@latest currently installs Next 16 — this subpath is Next-major-specific and must be re-checked when the Next major moves. @mui/material-nextjs is installed unconditionally; on the Vite target it is an unused dependency. AppRouterCacheProvider uses options.enableCssLayer so MUI and Tailwind v4's preflight coexist with correct precedence.",
+    "$comment": "PINNED to MUI 9.6.0 (Dec 2026, Node 24.19, React/Vite 8 and Next.js 16.4). @mui/material-nextjs v9 exports v13..v16-appRouter; the provider var uses v16-appRouter because nextjs-app pins create-next-app 16 — the subpath is Next-major-specific, so bumping Next's major means re-checking this. @mui/material-nextjs is installed unconditionally; on the Vite target it is an unused dependency. AppRouterCacheProvider uses options.enableCssLayer so MUI and Tailwind v4's preflight coexist with correct precedence.",
     "commands": [
       {
-        "run": "npm --prefix <% frontend.app_dir %> install @mui/material @emotion/react @emotion/styled @mui/material-nextjs"
+        "run": "npm --prefix <% frontend.app_dir %> install @mui/material@<% ui-kit.version %> @emotion/react@11.14.0 @emotion/styled@11.14.1 @mui/material-nextjs@<% ui-kit.version %>"
       }
     ],
     "conventions": [

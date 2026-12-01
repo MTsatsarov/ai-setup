@@ -10,6 +10,7 @@
   },
   "vars": {
     "name": "NestJS",
+    "version": "11", "cli_version": "11.0.24", "swagger_version": "11.4.8",
     "src_dir": "apps/api/src",
     "app_dir": "apps/api",
     "common_dir": "apps/api/src/common",
@@ -67,17 +68,17 @@
     }
   },
   "scaffold": {
-    "$comment": "Verified end to end: these exact commands produce a project that builds, boots, serves Swagger at /docs, and rejects invalid bodies via the global ValidationPipe.",
+    "$comment": "PINNED to NestJS 11 (@nestjs/cli 11.0.24, @nestjs/swagger 11.4.8). Nest 12 (Aug 2026) starts projects as ESM with moduleResolution nodenext, so every relative import in the convention files needs a .js extension — moving to 12 is a port of those files, not a version bump. @nestjs/swagger must match the Nest major (its peer is @nestjs/common ^<major>); unpinned it resolves to 12.x, whose peer range excludes a Nest 11 app. Verified end to end: these exact commands produce a project that builds, boots, serves Swagger at /docs, and rejects invalid bodies via the global ValidationPipe.",
     "commands": [
       {
-        "run": "npx -y @nestjs/cli@latest new apps/api --skip-git --skip-install --package-manager npm",
+        "run": "npx -y @nestjs/cli@<% backend-framework.cli_version %> new apps/api --skip-git --skip-install --package-manager npm",
         "note": "creates apps/api under the root workspaces package.json written in the pre phase"
       },
       {
         "run": "npm install --workspaces --include-workspace-root"
       },
       {
-        "run": "npm install --workspace apps/api @nestjs/swagger class-validator class-transformer"
+        "run": "npm install --workspace apps/api @nestjs/swagger@<% backend-framework.swagger_version %> class-validator@0.15.1 class-transformer@0.5.1"
       },
       {
         "run": "rm -f apps/api/src/app.controller.ts apps/api/src/app.service.ts apps/api/src/app.controller.spec.ts",

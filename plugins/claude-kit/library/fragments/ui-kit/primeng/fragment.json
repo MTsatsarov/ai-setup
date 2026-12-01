@@ -6,10 +6,11 @@
   "description": "PrimeNG component suite for Angular.",
   "vars": {
     "name": "PrimeNG",
+    "version": "21.1.10",
     "add_cmd": "import the component's module in the standalone component's `imports`",
     "component_root": "node_modules/primeng",
-    "ng_provider_imports": "import { providePrimeNG } from 'primeng/config';\nimport { provideAnimationsAsync } from '@angular/platform-browser/animations/async';\nimport Aura from '@primeuix/themes/aura';",
-    "ng_providers": "provideAnimationsAsync(),\n    providePrimeNG({ theme: { preset: Aura } })",
+    "ng_provider_imports": "import { providePrimeNG } from 'primeng/config';\nimport Aura from '@primeuix/themes/aura';",
+    "ng_providers": "providePrimeNG({ theme: { preset: Aura } })",
     "ng_form_imports": "ButtonModule, InputTextModule",
     "ng_form_import_lines": "import { ButtonModule } from 'primeng/button';\nimport { InputTextModule } from 'primeng/inputtext';",
     "ng_submit": "<p-button type=\"submit\" label=\"Save\" [disabled]=\"form.invalid || saving\" />"
@@ -36,10 +37,10 @@
     }
   },
   "scaffold": {
-    "$comment": "@angular/animations is installed alongside PrimeNG because the Angular CLI starter does not include it and PrimeNG peer-depends on it — `npm install primeng` alone fails to resolve. Verified with matching majors (primeng@20 + @angular/animations@^20.3.0 on Angular 20), which installed and built cleanly; the unpinned @latest trio is self-consistent on a Node new enough for the current CLI.",
+    "$comment": "PrimeNG 21 animates through @primeuix/motion and no longer peer-depends on @angular/animations; it peer-depends on @angular/cdk, which the Angular CLI starter omits, so cdk is installed explicitly at the Angular major. @primeuix/themes 2.x matches PrimeNG 21's @primeuix/styles ^2. Do NOT bump to PrimeNG 22: it pulls in @primeui/license-manager. Verified with Angular 21.2 on Node 24.19 (Dec 2026).",
     "commands": [
       {
-        "run": "npm install primeng @primeuix/themes @angular/animations",
+        "run": "npm install primeng@<% ui-kit.version %> @primeuix/themes@2.0.3 @angular/cdk@21.2.14",
         "cwd": "<% frontend.app_dir %>"
       }
     ]
