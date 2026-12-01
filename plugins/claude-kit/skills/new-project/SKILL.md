@@ -80,6 +80,12 @@ Also collect, in one final `AskUserQuestion` or as plain follow-up questions:
   text and review comments are refused when they name a skill, agent, script or
   `.claude/` path. The cost: teammates do not get the setup from the repo, so
   share `.claude-kit/answers.json` some other way and generate from it.
+- **add the skill eval harness?** — yes/no, default **no**. Yes emits
+  `.claude/evals/`: an A/B runner that replays `/review-pr` or a past `/ship`
+  task under two versions of the setup, judges the outputs blind and reports,
+  plus a scorecard of how much human rework each `/ship` PR still needed. It is
+  for teams that change their skills or upgrade the kit and want evidence;
+  every run costs real model spend. Needs `python3`, `gh` and `claude`.
 
 ## Phase 2 — Write the answers
 
@@ -98,7 +104,8 @@ Write `.claude-kit/answers.json`:
     "github_user": "<user or empty>",
     "base_branch": "<main, or the project's base branch>",
     "block_comments": false,
-    "private_setup": false
+    "private_setup": false,
+    "evals": false
   },
   "answers": { "<axis-id>": "<option>", "...": "..." }
 }

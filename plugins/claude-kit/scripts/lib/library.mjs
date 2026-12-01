@@ -89,6 +89,8 @@ export function loadLibrary() {
     slots: defs(slotsDoc.slots),
     shared: defs(slotsDoc.shared),
     scripts: defs(slotsDoc.scripts),
+    // Opt-in: emitted only when project.evals is true (see resolve.mjs).
+    evals: defs(slotsDoc.evals),
     agents: defs(slotsDoc.agents),
     fragments,
   };

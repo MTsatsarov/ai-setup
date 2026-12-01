@@ -1,0 +1,222 @@
+#!/usr/bin/env bash
+# =====================================================
+# gh guard for skill evals — read-only GitHub, frozen PR
+# =====================================================
+#
+# Put first on PATH by eval.py for every eval run. Two jobs:
+#
+#   1. Nothing reaches GitHub as a write. Only an allowlist of read commands
+#      passes; `gh api` passes only as GET (a body flag without -X GET is a
+#      POST); a GraphQL mutation is refused. Everything else exits 1.
+#   1b. With EVAL_GH_OFFLINE set (a ship replay), every call but --version is
+#      refused: the run must not read the PR that already solved its task.
+#   2. The PR under test ($EVAL_PR) is served from its snapshot: the frozen
+#      commit's diff and file list, and NO review or issue comments — the run
+#      sees the PR as it was before anyone reviewed it, so the pipeline's
+#      dedup rule cannot hide the very findings the eval measures.
+#
+# Every call is logged to $EVAL_SHIM_LOG: PASS, SNAPSHOT, BLOCKED, LEAK-RISK
+# (a read about the PR under test that the snapshot does not cover — it may
+# have shown the run the real review comments; the report flags the run).
+#
+# Fails closed: without EVAL_REAL_GH every call is refused.
+# Bash 3.2 safe (macOS /bin/bash).
+# =====================================================
+set -uo pipefail
+
+REAL="${EVAL_REAL_GH:-}"
+LOG="${EVAL_SHIM_LOG:-/dev/null}"
+SNAP="${EVAL_SNAPSHOT_DIR:-}"
+PR="${EVAL_PR:-}"
+REPO="$(printf '%s' "${EVAL_REPO:-}" | tr '[:upper:]' '[:lower:]')"
+ORIG=("$@")
+ARGS="$*"
+
+log() { printf '%s\tgh\t%s\t%s\n' "$(date +%H:%M:%S)" "$1" "$ARGS" >> "$LOG" 2>/dev/null || true; }
+
+block() {
+  log BLOCKED
+  echo "eval sandbox: 'gh $ARGS' is blocked — an eval run never writes to GitHub (${1:-})" >&2
+  exit 1
+}
+
+real() { log "${1:-PASS}"; exec "$REAL" "${ORIG[@]}"; }
+
+lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+
+emit_file() {
+  log SNAPSHOT
+  if [[ -n "$2" ]]; then jq -r "$2" "$1"; else cat "$1"; fi
+  exit 0
+}
+
+emit_json() {
+  log SNAPSHOT
+  if [[ -n "$2" ]]; then printf '%s' "$1" | jq -r "$2"; else printf '%s\n' "$1"; fi
+  exit 0
+}
+
+has_snapshot() { [[ -n "$PR" && -n "$SNAP" && -f "$SNAP/pr_view.json" ]]; }
+
+is_our_pr() {
+  has_snapshot || return 1
+  local ref="${1%/}"
+  [[ "$ref" == "$PR" || "$ref" == "#$PR" || "$(lower "$ref")" == *"/$REPO/pull/$PR" ]]
+}
+
+if [[ -z "$REAL" || ! -x "$REAL" ]]; then
+  echo "eval sandbox: EVAL_REAL_GH is not set — refusing every gh call" >&2
+  exit 1
+fi
+
+cmd="${1:-}"
+sub="${2:-}"
+
+if [[ "$cmd" == "eval-shim-ping" ]]; then
+  log PING
+  echo "EVAL-SHIM-OK gh"
+  exit 0
+fi
+
+if [[ -n "${EVAL_GH_OFFLINE:-}" ]]; then
+  case "$cmd" in --version|version) real ;; esac
+  block "GitHub is offline in a ship replay: the task and the plan are in the plans directory, and the original PR must stay unseen"
+fi
+
+case "$cmd" in
+  ""|--version|version|help|--help|-h)
+    real ;;
+  auth)
+    [[ "$sub" == "status" ]] || block "auth $sub"
+    real ;;
+  repo|run|workflow|release|label|cache)
+    case "$sub" in view|list) real ;; *) block "$cmd $sub" ;; esac ;;
+  search)
+    real ;;
+  issue)
+    case "$sub" in
+      view) if is_our_pr "${3:-}"; then emit_json '{"comments":[]}' ""; fi; real ;;
+      list) real ;;
+      *) block "issue $sub" ;;
+    esac ;;
+  pr)
+    case "$sub" in
+      list|checks|status) real ;;
+      view|diff) ;;
+      *) block "pr $sub" ;;
+    esac ;;
+  api) ;;
+  *) block "$cmd" ;;
+esac
+
+if [[ "$cmd" == "pr" ]]; then
+  shift 2
+  target=""; json_fields=""; jq_expr=""; name_only=0
+  while (($#)); do
+    case "$1" in
+      -R|--repo|-t|--template) shift ;;
+      --json) json_fields="${2:-}"; shift ;;
+      --json=*) json_fields="${1#--json=}" ;;
+      -q|--jq) jq_expr="${2:-}"; shift ;;
+      --jq=*) jq_expr="${1#--jq=}" ;;
+      --name-only) name_only=1 ;;
+      -*) ;;
+      *) [[ -z "$target" ]] && target="$1" ;;
+    esac
+    shift
+  done
+  if ! is_our_pr "$target"; then
+    if [[ -n "$PR" && -z "$target" ]]; then real LEAK-RISK; fi
+    real
+  fi
+  if [[ "$sub" == "diff" ]]; then
+    if ((name_only)); then emit_file "$SNAP/files.json" '.[].filename'; fi
+    emit_file "$SNAP/diff.patch" ""
+  fi
+  if [[ -n "$json_fields" ]]; then
+    filter="{$(printf '%s' "$json_fields" | tr -d ' ')}"
+    log SNAPSHOT
+    if [[ -n "$jq_expr" ]]; then
+      jq -c "$filter" "$SNAP/pr_view.json" | jq -r "$jq_expr"
+    else
+      jq "$filter" "$SNAP/pr_view.json"
+    fi
+    exit 0
+  fi
+  log SNAPSHOT
+  jq -r '"title:\t\(.title)\nstate:\t\(.state)\nauthor:\t\(.author.login)\nnumber:\t\(.number)\nurl:\t\(.url)\n--\n\(.body)"' "$SNAP/pr_view.json"
+  exit 0
+fi
+
+shift
+endpoint=""; method=""; has_body=0; jq_expr=""; fields=""
+while (($#)); do
+  a="$1"
+  case "$a" in
+    -X|--method) method="${2:-}"; shift ;;
+    --method=*) method="${a#--method=}" ;;
+    -X*) method="${a#-X}" ;;
+    -f|-F|--field|--raw-field)
+      has_body=1
+      v="${2:-}"
+      fields="$fields
+$v"
+      if [[ "$v" == *=@* ]]; then
+        f="${v#*=@}"
+        [[ -f "$f" ]] && fields="$fields
+$(cat "$f")"
+      fi
+      shift ;;
+    --field=*|--raw-field=*)
+      has_body=1
+      fields="$fields
+${a#*=}" ;;
+    --input)
+      has_body=1
+      f="${2:-}"
+      [[ -f "$f" ]] && fields="$fields
+$(cat "$f")"
+      shift ;;
+    --input=*) has_body=1 ;;
+    -q|--jq) jq_expr="${2:-}"; shift ;;
+    --jq=*) jq_expr="${a#--jq=}" ;;
+    -H|--header|-t|--template|--hostname|--cache|-p|--preview) shift ;;
+    -*) ;;
+    *) [[ -z "$endpoint" ]] && endpoint="$a" ;;
+  esac
+  shift
+done
+
+method="$(lower "$method")"
+ep="$(lower "${endpoint#/}")"
+ep="${ep%%\?*}"
+
+if [[ "$ep" == "graphql" ]]; then
+  if printf '%s' "$fields" | grep -qi 'mutation'; then block "graphql mutation"; fi
+  if [[ -n "$method" && "$method" != "post" && "$method" != "get" ]]; then block "graphql $method"; fi
+  if has_snapshot && printf '%s' "$fields" | grep -qE "(^|[^0-9])$PR([^0-9]|\$)" \
+     && printf '%s' "$fields" | grep -qiE 'comments|reviews|reviewThreads|timelineItems'; then
+    real LEAK-RISK
+  fi
+  real
+fi
+
+if [[ -n "$method" && "$method" != "get" ]]; then block "api $method"; fi
+if [[ -z "$method" && "$has_body" == 1 ]]; then block "api with a body is a POST"; fi
+
+if has_snapshot; then
+  base="repos/$REPO"
+  case "$ep" in
+    "$base/pulls/$PR"|"$base/issues/$PR")
+      emit_file "$SNAP/pr_rest.json" "$jq_expr" ;;
+    "$base/pulls/$PR/files")
+      emit_file "$SNAP/files.json" "$jq_expr" ;;
+    "$base/pulls/$PR/requested_reviewers")
+      emit_json '{"users":[],"teams":[]}' "$jq_expr" ;;
+    "$base/pulls/$PR/comments"|"$base/pulls/$PR/comments/"*|"$base/pulls/$PR/reviews"|"$base/pulls/$PR/reviews/"*|"$base/issues/$PR/comments"|"$base/issues/$PR/events"|"$base/issues/$PR/timeline"|"$base/issues/$PR/reactions")
+      emit_json '[]' "$jq_expr" ;;
+    "$base/pulls/$PR/"*|"$base/issues/$PR/"*)
+      real LEAK-RISK ;;
+  esac
+fi
+real

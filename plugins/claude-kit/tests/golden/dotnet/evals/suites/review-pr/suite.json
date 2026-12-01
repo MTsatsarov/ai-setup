@@ -1,0 +1,10 @@
+{
+  "name": "review-pr",
+  "description": "/review-pr on frozen PRs: the finding set each setup version produces, judged against the code and against the human review comments when the PR has them",
+  "prompt": "/review-pr {case}",
+  "case_kind": "pr",
+  "extractor": "review-report",
+  "judge": "judge.md",
+  "disallowed_tools": ["Edit", "Write", "NotebookEdit", "WebFetch", "WebSearch", "AskUserQuestion"],
+  "timeout_minutes": 45
+}

@@ -16,6 +16,10 @@ import { loadLibrary, axisById, isAvailable, PLUGIN_ROOT } from './lib/library.m
 import { resolvePlan } from './resolve.mjs';
 import { buildPayload } from './render.mjs';
 
+// Every boolean project option. only_when may name one, and the probe below
+// renders both sides of each. A new option is added here once.
+const PROJECT_FLAGS = ['block_comments', 'private_setup', 'evals'];
+
 const problems = [];
 const err = (msg) => problems.push(msg);
 
@@ -130,7 +134,6 @@ function checkStructure(lib) {
     }
     // only_when names a boolean project option; a typo would silently drop the
     // file from every project, so the names are checked against the known set.
-    const PROJECT_FLAGS = ['block_comments', 'private_setup'];
     if (def.only_when !== undefined && !PROJECT_FLAGS.includes(def.only_when)) {
       err(`slots.json: ${kind} "${name}" only_when "${def.only_when}" is not a project flag (${PROJECT_FLAGS.join(', ')})`);
     }
@@ -156,6 +159,7 @@ function checkStructure(lib) {
 
   for (const [name, def] of Object.entries(lib.shared)) checkBaseEntry('shared', name, def);
   for (const [name, def] of Object.entries(lib.scripts)) checkBaseEntry('script', name, def);
+  for (const [name, def] of Object.entries(lib.evals ?? {})) checkBaseEntry('evals', name, def);
 
   for (const [name, def] of Object.entries(lib.agents ?? {})) {
     if (!existsSync(join(PLUGIN_ROOT, 'library', def.template))) {
@@ -201,13 +205,19 @@ function checkCombinations(lib) {
     return 0;
   }
 
-  for (const answers of combos) {
+  // Project flags switch template branches on and off (private_setup adds
+  // leak guards inside existing hooks, block_comments adds rules), so a probe
+  // with every flag off never renders the "on" side and vice versa. Alternate:
+  // every combination still renders, and across neighbouring combinations both
+  // sides of every flag do.
+  const FLAGS_ON = Object.fromEntries(PROJECT_FLAGS.map((f) => [f, true]));
+  for (const [i, answers] of combos.entries()) {
     const label = Object.entries(answers)
       .map(([a, o]) => `${a}=${o}`)
-      .join(' ');
+      .join(' ') + (i % 2 ? ' [flags on]' : '');
     try {
       const plan = resolvePlan({
-        project: { name: 'Validation Probe' },
+        project: { name: 'Validation Probe', ...(i % 2 ? FLAGS_ON : {}) },
         answers,
       });
       for (const agent of plan.agents) {

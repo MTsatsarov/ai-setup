@@ -90,6 +90,13 @@ text and review comments that name the setup are refused. If `.claude/` is alrea
 tracked, say so: keeping it private means `git rm -r --cached .claude` in a commit
 the user makes deliberately — never do it yourself.
 
+**Ask whether to add the skill eval harness** (`evals`, default `false`). Yes
+emits `.claude/evals/`: an A/B runner that replays `/review-pr` or a past `/ship`
+task under two versions of the setup (`local`, `ref:`, `pr:`, `kit:<path>`,
+`dir:`), judges the outputs blind and reports, plus a `/ship` rework scorecard.
+Every run costs real model spend, so it is opt-in; it needs `python3`, `gh` and
+`claude`.
+
 **If the repo git-ignores `docs/plans/` or `docs/qa/`, say so.** The generated
 setup treats them as visible-but-unstaged working artifacts, and an ignore rule
 makes three shared files describe a mechanism the repo does not have.

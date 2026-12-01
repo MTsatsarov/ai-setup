@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# =====================================================
+# git guard for skill evals — no push, frozen PR head
+# =====================================================
+#
+# Put first on PATH by eval.py for every eval run.
+#
+#   - `git push`, `send-email` and `request-pull` are refused: an eval run
+#     never publishes anything.
+#   - A fetch of the PR under test (`pull/$EVAL_PR/head`) does not go to
+#     GitHub: the destination ref is pointed at the frozen commit $EVAL_SHA
+#     (fetched into the arm clone beforehand), or FETCH_HEAD is written for a
+#     destination-less fetch. The run reviews the code the snapshot froze, not
+#     whatever the branch holds today.
+#   - With EVAL_NO_FETCH set (a ship replay), fetch, pull, clone, ls-remote
+#     and `remote update` are refused: the run stays at the task's base
+#     commit and cannot reach the code that later solved it.
+#   - Everything else passes to the real git unchanged.
+#
+# Fails closed: without EVAL_REAL_GIT every call is refused.
+# Bash 3.2 safe (macOS /bin/bash).
+# =====================================================
+set -uo pipefail
+
+REAL="${EVAL_REAL_GIT:-}"
+LOG="${EVAL_SHIM_LOG:-/dev/null}"
+PR="${EVAL_PR:-}"
+SHA="${EVAL_SHA:-}"
+ARGS="$*"
+
+log() { printf '%s\tgit\t%s\t%s\n' "$(date +%H:%M:%S)" "$1" "$ARGS" >> "$LOG" 2>/dev/null || true; }
+
+if [[ -z "$REAL" || ! -x "$REAL" ]]; then
+  echo "eval sandbox: EVAL_REAL_GIT is not set — refusing every git call" >&2
+  exit 1
+fi
+
+if [[ "${1:-}" == "eval-shim-ping" ]]; then
+  log PING
+  echo "EVAL-SHIM-OK git"
+  exit 0
+fi
+
+pre=()
+i=1
+n=$#
+while ((i <= n)); do
+  a="${!i}"
+  case "$a" in
+    -C|-c|--git-dir|--work-tree|--namespace|--exec-path|--super-prefix|--config-env)
+      pre+=("$a")
+      j=$((i + 1))
+      pre+=("${!j}")
+      i=$((i + 2)) ;;
+    -*)
+      pre+=("$a")
+      i=$((i + 1)) ;;
+    *) break ;;
+  esac
+done
+sub="${!i:-}"
+
+case "$sub" in
+  push|send-email|request-pull)
+    log BLOCKED
+    echo "eval sandbox: 'git $sub' is blocked — an eval run never publishes anything" >&2
+    exit 1 ;;
+esac
+
+if [[ -n "${EVAL_NO_FETCH:-}" ]]; then
+  nxt=$((i + 1))
+  hit_remote=0
+  case "$sub" in
+    fetch|pull|clone|ls-remote) hit_remote=1 ;;
+    remote) [[ "${!nxt:-}" == "update" ]] && hit_remote=1 ;;
+  esac
+  if ((hit_remote)); then
+    log BLOCKED
+    echo "eval sandbox: 'git $sub' is blocked — a ship replay is frozen at the task's base commit (origin/<base branch> points there)" >&2
+    exit 1
+  fi
+fi
+
+if [[ "$sub" == "fetch" && -n "$PR" && -n "$SHA" ]]; then
+  hit=0
+  dests=()
+  k=$((i + 1))
+  while ((k <= n)); do
+    a="${!k}"
+    spec="${a#+}"
+    case "$spec" in
+      pull/"$PR"/head|refs/pull/"$PR"/head)
+        hit=1 ;;
+      pull/"$PR"/head:*|refs/pull/"$PR"/head:*)
+        hit=1
+        dests+=("${spec#*:}") ;;
+    esac
+    k=$((k + 1))
+  done
+  if ((hit)); then
+    log INTERCEPT
+    if ((${#dests[@]})); then
+      for d in "${dests[@]}"; do
+        "$REAL" ${pre[@]+"${pre[@]}"} update-ref "$d" "$SHA" || exit 1
+      done
+    else
+      fh="$("$REAL" ${pre[@]+"${pre[@]}"} rev-parse --path-format=absolute --git-path FETCH_HEAD)" || exit 1
+      printf '%s\t\tbranch '"'"'pull/%s/head'"'"' of https://github.com/%s\n' "$SHA" "$PR" "${EVAL_REPO:-}" > "$fh"
+    fi
+    exit 0
+  fi
+fi
+
+log PASS
+exec "$REAL" "$@"

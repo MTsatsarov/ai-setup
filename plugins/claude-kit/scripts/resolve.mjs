@@ -143,6 +143,9 @@ export function resolvePlan(answersDoc) {
       // git, and nothing that names the setup may reach a commit message, a PR
       // or a review comment. Strictly boolean, for the same reason as above.
       private_setup: project.private_setup === true,
+      // Opt-in A/B harness for skill changes (.claude/evals/). Strictly boolean
+      // for the same reason as block_comments.
+      evals: project.evals === true,
     },
   };
   for (const frag of selected) {
@@ -255,6 +258,7 @@ export function resolvePlan(answersDoc) {
 
   const shared = baseFiles(lib.shared);
   const scripts = baseFiles(lib.scripts);
+  const evals = vars.project.evals ? baseFiles(lib.evals) : [];
 
   /* 5. Agents — frontmatter is DERIVED from the slot table, never authored. */
 
@@ -708,6 +712,7 @@ export function resolvePlan(answersDoc) {
     slots,
     shared,
     scripts,
+    evals,
     agents,
     claude_md: claudeMd,
     hooks,

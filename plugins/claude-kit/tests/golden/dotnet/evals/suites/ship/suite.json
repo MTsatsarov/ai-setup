@@ -1,0 +1,15 @@
+{
+  "name": "ship",
+  "description": "Ship replay: /implement-plan (the Stage 2 /ship drives) on a past task's frozen plan, from the commit the original run started at, scored by verify, the merged PR's hidden tests and a blind judge against the human review the original PR received",
+  "case_kind": "ticket",
+  "prompt": "/implement-plan {case}",
+  "system": "system.md",
+  "judge": "judge.md",
+  "disallowed_tools": ["AskUserQuestion", "WebFetch", "WebSearch", "EnterWorktree", "ExitWorktree"],
+  "timeout_minutes": 150,
+  "default_a": "historical",
+  "default_b": "local",
+  "default_runs": 1,
+  "default_max_cost_usd": 30,
+  "jobs": 1
+}
