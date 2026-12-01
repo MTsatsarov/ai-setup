@@ -13,7 +13,12 @@
     "has_tracker": "yes",
     "state_fields": "clickup",
     "mcp_get": "mcp__clickup__clickup_get_task",
-    "title_prefix": "[<KEY>] "
+    "title_prefix": "[<KEY>] ",
+    "trace_text_re": "(\\[|CU-|app\\.clickup\\.com/t/([0-9]+/)?)[a-z0-9]{6,12}",
+    "ticket_url": "https://app.clickup.com/t/{id}"
+  },
+  "contributes": {
+    "trace-ticket#ticket": "sections/trace-ticket.md"
   },
   "provides": {
     "create-task": "slots/create-task.md",

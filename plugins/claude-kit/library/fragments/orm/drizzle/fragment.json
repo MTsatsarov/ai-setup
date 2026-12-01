@@ -39,7 +39,8 @@
   },
   "provides": {
     "backend-entities": "slots/backend-entities.md",
-    "backend-migrations": "slots/backend-migrations.md"
+    "backend-migrations": "slots/backend-migrations.md",
+    "regenerate-migration": "slots/regenerate-migration.md"
   },
   "contributes": {
     "backend-service#provider": "sections/service-provider.md",
