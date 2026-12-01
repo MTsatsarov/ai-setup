@@ -138,6 +138,11 @@ export function resolvePlan(answersDoc) {
       // yes/no that changes one hook's rule list. Strictly boolean, because the
       // answers file is hand-editable and "false" is a truthy string.
       block_comments: project.block_comments === true,
+      // The setup is the team's own, and the repository is seen by someone
+      // else (a client, the public). .claude/ and .claude-kit/ stay out of
+      // git, and nothing that names the setup may reach a commit message, a PR
+      // or a review comment. Strictly boolean, for the same reason as above.
+      private_setup: project.private_setup === true,
     },
   };
   for (const frag of selected) {
@@ -178,8 +183,11 @@ export function resolvePlan(answersDoc) {
    * along with the frontend rather than shipping a QA skill with nothing to
    * click, without inventing a second conditional mechanism.
    */
+  // `only_when` gates on a project option rather than an axis: a yes/no team
+  // choice (private_setup) is not worth an axis, and skip_when only speaks axes.
   const skipped = (def) =>
-    Object.entries(def.skip_when ?? {}).some(([ax, vals]) => vals.includes(answers[ax]));
+    Object.entries(def.skip_when ?? {}).some(([ax, vals]) => vals.includes(answers[ax])) ||
+    (def.only_when !== undefined && vars.project[def.only_when] !== true);
 
   /** Base template paths are library-relative; slot bodies are plugin-relative. */
   const baseBody = (rel) => join('library', rel);
@@ -592,6 +600,27 @@ export function resolvePlan(answersDoc) {
       skills: a.vars.skills,
     })),
   };
+  /* The names that identify this setup, for setup-leak-check.sh.
+   *
+   * Derived from what is actually emitted, never hand-listed: realto kept the
+   * list by hand and every new skill had to be added to it in a second place.
+   * Every name here is [a-z0-9-], so they go into an ERE unescaped; the two
+   * project paths are escaped because a path may contain a dot.
+   */
+  const ere = (s) => String(s).replace(/[.[\]()*+?{}|^$\\]/g, '\\$&');
+  const baseHooks = ['post-compact-reminder', 'protect-plan-artifacts', 'notify', 'code-rules'];
+  vars.leak = {
+    paths: [ere(vars.project.plans_dir), ere(vars.project.qa_dir)].join('|'),
+    scripts: [...new Set([
+      ...scripts.map((s) => s.name.replace(/\.[a-z]+$/, '')),
+      ...Object.keys(hooks),
+      ...baseHooks,
+    ])].sort().join('|'),
+    agents: agents.map((a) => a.name).sort().join('|'),
+    commands: [...new Set([...slots.map((s) => s.emit), 'ship', 'loop'])].sort().join('|'),
+    docs: shared.map((s) => s.name).sort().join('|'),
+  };
+
   // Key Rules and the post-compact reminder are the same content at two
   // altitudes, so both read one list rather than drifting apart.
   vars.rules = { all: selected.flatMap((f) => f.vars?.claude_rules ?? []) };

@@ -73,6 +73,13 @@ Also collect, in one final `AskUserQuestion` or as plain follow-up questions:
   stack choice: yes adds comment rules to `hooks/code-rules.sh`, which then blocks
   any edit that adds a code comment (doc comments included). Ask it plainly —
   some teams want it, most do not.
+- **keep the setup private?** — yes/no, default **no**. Yes when the repository is
+  read by people the setup is not for — a client's repo, an open-source project.
+  `.claude/` and `.claude-kit/` are then kept out of git (through
+  `.git/info/exclude`, never a committed `.gitignore`), and commit messages, PR
+  text and review comments are refused when they name a skill, agent, script or
+  `.claude/` path. The cost: teammates do not get the setup from the repo, so
+  share `.claude-kit/answers.json` some other way and generate from it.
 
 ## Phase 2 — Write the answers
 
@@ -90,7 +97,8 @@ Write `.claude-kit/answers.json`:
     "repo": "<owner/repo or empty>",
     "github_user": "<user or empty>",
     "base_branch": "<main, or the project's base branch>",
-    "block_comments": false
+    "block_comments": false,
+    "private_setup": false
   },
   "answers": { "<axis-id>": "<option>", "...": "..." }
 }
@@ -130,6 +138,16 @@ node "$KIT/scripts/render.mjs" \
 
 Hooks are written executable; no `chmod` step is needed.
 
+When `private_setup` is true, exclude the setup from git **before** anything can
+be staged — every worktree shares this file:
+
+```bash
+git rev-parse --git-dir >/dev/null 2>&1 || git init -q
+EX="$(git rev-parse --git-common-dir)/info/exclude"
+mkdir -p "$(dirname "$EX")"
+for p in /.claude /.claude-kit; do grep -qxF "$p" "$EX" 2>/dev/null || echo "$p" >> "$EX"; done
+```
+
 This runs **before** scaffolding on purpose: rendering is offline and cannot fail,
 so a scaffold that dies halfway still leaves a usable payload behind.
 
@@ -167,7 +185,9 @@ Summarize what was written. Then offer — do not assume:
 - `git init` plus a first commit, if this is not already a repo.
 - Committing `.claude-kit/answers.json`. Recommend yes: it records the stack decisions
   and lets a future regeneration reuse them. Mention that it stores the repo slug and
-  tracker choice, which matters if the repo will be public.
+  tracker choice, which matters if the repo will be public. **Not** when
+  `private_setup` is true — then it is excluded from git, and the user should keep a
+  copy wherever the team shares private notes.
 
 ## Rules
 

@@ -121,6 +121,7 @@ expect_in /           allowed "$G -C $PUSHREPO push origin HEAD"
 # conflates unrelated statements.
 expect allowed "echo $PLANS/x.md && $G add src/app.ts"
 
+
 echo ""
 if [[ $FAIL -eq 0 ]]; then
   echo "✅ protect-plan-artifacts: $PASS/$PASS cases passed"

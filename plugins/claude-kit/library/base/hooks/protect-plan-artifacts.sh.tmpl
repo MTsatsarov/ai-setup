@@ -173,7 +173,79 @@ while IFS= read -r S; do
   fi
 done <<< "$STATEMENTS"
 
+<% if project.private_setup %># =====================================================
+# TEXT THAT NAMES THE SETUP (project.private_setup)
 # =====================================================
+# This repository is read by people the setup is not for. Commit messages, PR
+# titles and bodies and review comments are checked against
+# scripts/setup-leak-check.sh, whose name list is generated from what was
+# emitted. Invocations of our own scripts (`.claude/scripts/pr.sh …`) are
+# stripped first: running pr.sh is fine, its arguments are what must be clean.
+# A push is checked too — every commit it would publish.
+LEAK="$(cd "$(dirname "${BASH_SOURCE[0]}")/../scripts" && pwd)/setup-leak-check.sh"
+LDIR=$(echo "$INPUT" | jq -r '.cwd // empty')
+[[ -z "$LDIR" ]] && LDIR="$PWD"
+
+RE_TEXT_GIT='git[[:space:]]+commit'
+RE_TEXT_PRSH='(^|[[:space:]/])pr\.sh([[:space:]]|$)'
+RE_TEXT_GH='gh[[:space:]]+(pr[[:space:]]+(create|edit|comment|review)|issue[[:space:]]+comment)'
+RE_TEXT_API='gh[[:space:]]+api[[:space:]].*(comments|reviews)'
+RE_FILE_ARG='(^|[[:space:]])(-F|--file|--body-file)[[:space:]=]+([^[:space:]]+)'
+RE_SELF='(^|[;&|(])[[:space:]]*(bash[[:space:]]+)?[^[:space:];&|]*\.claude/(scripts|hooks)/[a-z-]+\.sh'
+RE_LCD='^[[:space:]]*cd[[:space:]]+([^[:space:]]+)'
+RE_LDASH_C='git[[:space:]]+-C[[:space:]]+([^[:space:]]+)'
+
+lunquote() {
+  local d="$1"
+  d="${d#\"}"; d="${d%\"}"; d="${d#\'}"; d="${d%\'}"
+  d="${d/#\~/$HOME}"
+  [[ "$d" == /* || "$d" == "-" ]] || d="$LDIR/$d"
+  printf '%s' "$d"
+}
+
+leak_block() {
+  echo "BLOCKED: this text names the AI setup, and this repository is read by people it is not for." >&2
+  echo "         AI co-author lines are fine; skill, command, agent and script names," >&2
+  echo "         .claude/ paths and <% project.plans_dir %>|<% project.qa_dir %> are not. Say what changed and why instead:" >&2
+  printf '%s\n' "$1" | sed 's/^/           /' >&2
+  exit 2
+}
+
+if [[ -x "$LEAK" ]]; then
+  CHECK_TEXT=0
+  PUSH_DIR=""
+  while IFS= read -r S; do
+    [[ -z "${S// }" ]] && continue
+    if [[ "$S" =~ $RE_LCD ]]; then LDIR=$(lunquote "${BASH_REMATCH[1]}"); continue; fi
+    N=$(normalize_git "$S")
+    if [[ "$N" =~ $RE_TEXT_GIT || "$S" =~ $RE_TEXT_PRSH || "$S" =~ $RE_TEXT_GH || "$S" =~ $RE_TEXT_API ]]; then
+      CHECK_TEXT=1
+    fi
+    if [[ "$N" =~ git[[:space:]]+push ]]; then
+      PUSH_DIR="$LDIR"
+      [[ "$S" =~ $RE_LDASH_C ]] && PUSH_DIR=$(lunquote "${BASH_REMATCH[1]}")
+    fi
+    # A body passed as a file is text too.
+    if [[ "$S" =~ $RE_TEXT_GH || "$S" =~ $RE_TEXT_API || "$N" =~ $RE_TEXT_GIT ]] && [[ "$S" =~ $RE_FILE_ARG ]]; then
+      F=$(lunquote "${BASH_REMATCH[3]}")
+      if [[ "$F" != "-" && -f "$F" ]]; then
+        HITS=$("$LEAK" "$F") || leak_block "$HITS"
+      fi
+    fi
+  done <<< "$(printf '%s' "$CMD" | tr ';&|' '\n\n\n')"
+
+  if [[ $CHECK_TEXT -eq 1 ]]; then
+    STRIPPED=$(printf '%s\n' "$CMD" | sed -E "s#$RE_SELF#\1#g")
+    HITS=$(printf '%s\n' "$STRIPPED" | "$LEAK") || leak_block "$HITS"
+  fi
+
+  if [[ -n "$PUSH_DIR" ]]; then
+    HITS=$(git -C "$PUSH_DIR" log HEAD --not --remotes --format='%h %B' 2>/dev/null | "$LEAK") || leak_block "$HITS
+(in a commit not yet pushed: reword it with git commit --amend before pushing)"
+  fi
+fi
+
+<% end %># =====================================================
 # PUSH WITHOUT A VERIFY PASS
 # =====================================================
 # Invariant 3, "never commit or push on a non-PASS verdict", is otherwise prose.

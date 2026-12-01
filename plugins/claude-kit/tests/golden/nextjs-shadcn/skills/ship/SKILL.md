@@ -141,6 +141,7 @@ if ! git worktree list | grep -q "$WORKTREE"; then
 fi
 ln -sfn "$MAIN"/apps/api/node_modules "$WORKTREE"/apps/api/node_modules
 ln -sfn "$MAIN"/apps/web/node_modules "$WORKTREE"/apps/web/node_modules
+ln -sfn "$MAIN"/.claude "$WORKTREE"/.claude   # not in git: the setup is private
 "$MAIN"/.claude/scripts/plan-state.sh <ID> set worktree="$WORKTREE"
 ```
 

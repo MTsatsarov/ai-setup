@@ -93,7 +93,16 @@ not race.
 that path. If `git worktree list` shows it, **skip the remove / fetch / add
 block** and review the code as it now stands — the caller has just fixed things
 there. Still run `gh pr view` for the branch names.
-<% if has_node_apps %>
+<% if project.private_setup %>
+**The setup, in the worktree.** `.claude/` is not in git here (the setup is
+private), so a fresh worktree has none. Link the main checkout's (skip on
+round-2 reuse):
+
+```bash
+MAIN=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+ln -sfn "$MAIN"/.claude "$WORKTREE"/.claude
+```
+<% end %><% if has_node_apps %>
 **Dependencies, for LSP.** A fresh worktree has no `node_modules`. Link the main
 checkout's instead of installing (skip it on round-2 reuse — already done):
 

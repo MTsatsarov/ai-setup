@@ -313,6 +313,11 @@
         "tracker"
       ]
     },
+    "setup-leak-check.sh": {
+      "body": "base/scripts/setup-leak-check.sh.tmpl",
+      "only_when": "private_setup",
+      "$comment": "One regex of every name that identifies the setup — skills, agents, scripts, hooks, shared docs, .claude paths — derived by resolve.mjs from what is emitted, so it cannot fall behind. protect-plan-artifacts.sh and pr.sh call it on commit messages, PR text and review comments."
+    },
     "qa-env.sh": {
       "body": "base/scripts/qa-env.sh.tmpl",
       "skip_when": {

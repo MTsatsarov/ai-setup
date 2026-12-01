@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# =====================================================
+# setup-leak-check.sh — does this text name the AI setup?
+# =====================================================
+#
+#   setup-leak-check.sh [file ...]      reads stdin when no file is given
+#   setup-leak-check.sh --pattern       prints the regex (for callers that grep themselves)
+#
+# Exit 0: clean. Exit 1: the text names the setup — every offending line is
+# printed as `<line>: <text>`.
+#
+# This project keeps its setup private (project.private_setup): readers of the
+# repository may see that the team uses AI — co-author trailers are fine — but
+# never the setup itself: the .claude/ paths, the skill and command names, the
+# agent names, the scripts and hooks, the plan and QA artifacts. Commit
+# messages, PR titles and bodies, and review comments are written for those
+# readers: what changed and why.
+#
+# The name lists below are GENERATED from what claude-kit emitted for this
+# project, so a new skill or agent is covered the moment it exists. Regenerate
+# rather than editing them. protect-plan-artifacts.sh and pr.sh call this.
+# =====================================================
+set -uo pipefail
+
+PATHS='\.claude/|\.claude-kit/|CLAUDE\.md|SKILL\.md|\.journal\.md|(^|[^[:alnum:]_.-])(<% leak.paths %>)(/|[[:space:]]|$)'
+
+SCRIPTS='(^|[^[:alnum:]_.-])(<% leak.scripts %>|test-[a-z-]+)\.sh'
+
+AGENTS='(^|[^[:alnum:]_-])(<% leak.agents %>)([^[:alnum:]_-]|$)'
+
+COMMANDS='(^|[[:space:]"'"'"'`(])/(<% leak.commands %>)([^[:alnum:]_/-]|$)'
+
+DOCS='(^|[^[:alnum:]_-])(<% leak.docs %>)([^[:alnum:]_-]|$)'
+
+SESSIONS='^[[:space:]]*Claude-Session:|claude\.ai/code/session_'
+
+RE="$PATHS|$SCRIPTS|$AGENTS|$COMMANDS|$DOCS|$SESSIONS"
+
+if [[ "${1:-}" == "--pattern" ]]; then
+  printf '%s\n' "$RE"
+  exit 0
+fi
+
+HITS=$(cat "$@" | grep -nE -- "$RE" | cut -c1-220)
+
+if [[ -n "$HITS" ]]; then
+  printf '%s\n' "$HITS"
+  exit 1
+fi
+exit 0

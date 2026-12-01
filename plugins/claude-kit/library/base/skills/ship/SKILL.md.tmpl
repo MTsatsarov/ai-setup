@@ -141,6 +141,7 @@ if ! git worktree list | grep -q "$WORKTREE"; then
   git worktree add "$WORKTREE" -b "$USER/<% if tracker.has_tracker %><ID>/<% end %>$SLUG" origin/<% project.base_branch %>
 fi
 <% each node_app_dirs %>ln -sfn "$MAIN"/<% . %>/node_modules "$WORKTREE"/<% . %>/node_modules
+<% end %><% if project.private_setup %>ln -sfn "$MAIN"/.claude "$WORKTREE"/.claude   # not in git: the setup is private
 <% end %>"$MAIN"/.claude/scripts/plan-state.sh <ID> set worktree="$WORKTREE"
 ```
 

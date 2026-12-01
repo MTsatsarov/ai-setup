@@ -109,7 +109,32 @@ if git diff --cached --name-only | grep -qE '(^|/)node_modules$'; then
   exit 1
 fi
 
+# The setup is private (project.private_setup): .claude/ and .claude-kit/ are
+# excluded from git, and /ship symlinks .claude into its worktree — a symlink
+# the exclude still matches, but a backstop costs nothing.
+if git diff --cached --name-only | grep -qE '^\.claude(-kit)?(/|$)'; then
+  echo "❌ the AI setup itself is staged — refusing to commit"
+  git diff --cached --name-only | grep -E '^\.claude(-kit)?(/|$)'
+  echo "   Add /.claude and /.claude-kit to \$(git rev-parse --git-common-dir)/info/exclude."
+  exit 1
+fi
+
+# The message and every unpublished commit go out with this push.
+LEAK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/setup-leak-check.sh"
+if ! HITS=$(printf '%s\n' "$COMMIT_MESSAGE" | "$LEAK"); then
+  echo "❌ refusing to commit — the message names the AI setup (skills, agents, scripts, .claude/):"
+  printf '%s\n' "$HITS" | sed 's/^/   /'
+  echo "   Say what changed and why, for the people who read this repository."
+  exit 1
+fi
+
 git commit -m "$COMMIT_MESSAGE"
+if ! HITS=$(git log HEAD --not --remotes --format='%h %B' | "$LEAK"); then
+  echo "❌ refusing to push — an unpushed commit names the AI setup:"
+  printf '%s\n' "$HITS" | sed 's/^/   /'
+  echo "   Reword it (git commit --amend) and rerun pr.sh."
+  exit 1
+fi
 git push -u origin "$BRANCH_NAME"
 
 # =====================================================

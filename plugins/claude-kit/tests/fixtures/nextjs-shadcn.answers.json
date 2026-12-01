@@ -1,8 +1,9 @@
 {
-  "$comment": "Full-stack reference render: NestJS + Drizzle behind Next.js App Router with shadcn. Exercises every axis at once (jwt, rbac, clickup, manual mapping), so it is the broadest acceptance test in the suite.",
+  "$comment": "Full-stack reference render: NestJS + Drizzle behind Next.js App Router with shadcn. Exercises every axis at once (jwt, rbac, clickup, manual mapping), so it is the broadest acceptance test in the suite. The only fixture with project.private_setup, which pins setup-leak-check.sh and the leak guards in protect-plan-artifacts.sh and pr.sh.",
   "project": {
     "name": "Nextjs shadcn",
-    "notification_title": "nextjs-shadcn"
+    "notification_title": "nextjs-shadcn",
+    "private_setup": true
   },
   "answers": {
     "backend-framework": "nestjs",

@@ -128,6 +128,12 @@ function checkStructure(lib) {
     for (const ax of def.contributor_order ?? []) {
       if (!axisIds.has(ax)) err(`slots.json: ${kind} "${name}" contributor_order names unknown axis "${ax}"`);
     }
+    // only_when names a boolean project option; a typo would silently drop the
+    // file from every project, so the names are checked against the known set.
+    const PROJECT_FLAGS = ['block_comments', 'private_setup'];
+    if (def.only_when !== undefined && !PROJECT_FLAGS.includes(def.only_when)) {
+      err(`slots.json: ${kind} "${name}" only_when "${def.only_when}" is not a project flag (${PROJECT_FLAGS.join(', ')})`);
+    }
   };
 
   for (const [slot, def] of Object.entries(lib.slots)) {

@@ -121,6 +121,40 @@ expect_in /           allowed "$G -C $PUSHREPO push origin HEAD"
 # conflates unrelated statements.
 expect allowed "echo $PLANS/x.md && $G add src/app.ts"
 
+
+# --- text that names the setup (project.private_setup) ---------------------
+# The names are assembled from fragments so this file itself does not trip the
+# check when its own commands run through the hook.
+CL=$(printf '.cl''aude')
+BD=$(printf 'back''end-developer')
+RV=$(printf 'pr''-reviewer')
+SH=$(printf '/sh''ip')
+PT=$(printf '/pl''an-task')
+SESS=$(printf 'Claude''-Session')
+expect blocked "$G commit -m 'fix: per $CL/skills/x'"
+expect blocked "$G commit -m 'fix: found by $BD'"
+expect blocked "$G commit -m 'fix: after $SH run'"
+expect blocked "gh pr create --title t --body 'see $PLANS/TASK-1.md'"
+expect blocked "gh pr comment 1 --body 'raised by $RV'"
+expect blocked "$G commit -F - <<'EOF'
+fix: x
+
+$SESS: abc
+EOF"
+expect allowed "$G commit -m 'fix: handle an empty payer list' -m 'Co-Authored-By: Claude <noreply@anthropic.com>'"
+expect allowed "$G commit -m 'fix: ship the right order total'"
+expect allowed "gh pr create --title 'Add payer' --body 'Adds the payer dropdown.'"
+# Running our own scripts is fine — their arguments are what is checked.
+expect allowed "$CL/scripts/pr.sh TASK-1 payer 'feat: add payer'"
+expect blocked "$CL/scripts/pr.sh TASK-1 payer 'feat: add payer (via $PT)'"
+# A body handed over as a file is text too.
+LEAKF=$(mktemp)
+printf 'Built by %s\n' "$BD" >"$LEAKF"
+expect blocked "gh pr create --title t --body-file $LEAKF"
+printf 'Adds the payer dropdown.\n' >"$LEAKF"
+expect allowed "gh pr create --title t --body-file $LEAKF"
+rm -f "$LEAKF"
+
 echo ""
 if [[ $FAIL -eq 0 ]]; then
   echo "✅ protect-plan-artifacts: $PASS/$PASS cases passed"

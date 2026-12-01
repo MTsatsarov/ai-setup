@@ -75,7 +75,17 @@ here produces a loop that fails at its first push.
 
 **Ask whether to block new code comments** (`block_comments`, default `false`).
 Nothing in a repo is evidence for it — a codebase with few comments may be a
-habit, not a rule — so it is the one project field asked rather than detected.
+habit, not a rule — so it is asked rather than detected.
+
+**Ask whether to keep the setup private** (`private_setup`, default `false`). Yes when
+the repository is read by people the setup is not for — a client's repo, an
+open-source project. Evidence worth mentioning: a `.claude/` that is already
+git-ignored, or a remote owned by an organisation other than the user's. Yes means
+`.claude/` and `.claude-kit/` are excluded through `.git/info/exclude` (never a
+committed `.gitignore`, which would itself name the setup), and commit messages, PR
+text and review comments that name the setup are refused. If `.claude/` is already
+tracked, say so: keeping it private means `git rm -r --cached .claude` in a commit
+the user makes deliberately — never do it yourself.
 
 **If the repo git-ignores `docs/plans/` or `docs/qa/`, say so.** The generated
 setup treats them as visible-but-unstaged working artifacts, and an ignore rule
@@ -104,6 +114,14 @@ node "$KIT/scripts/resolve.mjs" \
   --answers .claude-kit/answers.json --out .claude-kit/plan.json
 node "$KIT/scripts/render.mjs" \
   --plan .claude-kit/plan.json --out .claude --clean
+```
+
+When `private_setup` is true, exclude the setup from git (every worktree shares
+this file):
+
+```bash
+EX="$(git rev-parse --git-common-dir)/info/exclude"
+for p in /.claude /.claude-kit; do grep -qxF "$p" "$EX" 2>/dev/null || echo "$p" >> "$EX"; done
 ```
 
 Preview first when overwriting, so the user sees the blast radius before it happens:
