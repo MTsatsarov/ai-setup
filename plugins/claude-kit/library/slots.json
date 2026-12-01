@@ -225,6 +225,15 @@
       "composite": false,
       "$comment": "Answers 'what have we got?' from the SKILL.md frontmatter at run time via scripts/list-skills.sh — the one roster that cannot drift."
     },
+    "docker-env": {
+      "owner": "base",
+      "body": "base/skills/docker-env/SKILL.md.tmpl",
+      "group": "Workflow",
+      "agent": null,
+      "composite": false,
+      "only_if_project": "docker_builds",
+      "$comment": "How verify.sh's containerised builds work and what to do when one stops with a Docker CAUSE. Exists only with project.docker_builds — `only_if_project` is skip_when's counterpart for a project option rather than an axis."
+    },
     "manual-qa": {
       "owner": "base",
       "body": "base/skills/manual-qa/SKILL.md.tmpl",
@@ -308,6 +317,11 @@
       "contributor_order": [
         "tracker"
       ]
+    },
+    "docker-build.sh": {
+      "body": "base/scripts/docker-build.sh.tmpl",
+      "only_if_project": "docker_builds",
+      "$comment": "Runs one verify build/lint step, by NAME, in a memory-limited container under a machine-wide lock. Takes a step name rather than a command because the repo is mounted read-write: the table it accepts is rendered from the fragments' `docker: true` steps."
     },
     "qa-env.sh": {
       "body": "base/scripts/qa-env.sh.tmpl",

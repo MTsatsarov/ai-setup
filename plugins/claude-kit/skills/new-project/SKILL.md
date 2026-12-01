@@ -73,6 +73,11 @@ Also collect, in one final `AskUserQuestion` or as plain follow-up questions:
   stack choice: yes adds comment rules to `hooks/code-rules.sh`, which then blocks
   any edit that adds a code comment (doc comments included). Ask it plainly —
   some teams want it, most do not.
+- **run builds in Docker?** — yes/no, default **no**. Yes makes `verify.sh` run
+  every build and lint step in a memory-limited container, one at a time across
+  the machine, so parallel `/ship` runs stop pushing the host into swap. Tests stay
+  on the host. Worth it for large solutions or several loops at once; it needs
+  Docker running for every verify, and the first build pulls the toolchain image.
 
 ## Phase 2 — Write the answers
 
@@ -90,7 +95,8 @@ Write `.claude-kit/answers.json`:
     "repo": "<owner/repo or empty>",
     "github_user": "<user or empty>",
     "base_branch": "<main, or the project's base branch>",
-    "block_comments": false
+    "block_comments": false,
+    "docker_builds": false
   },
   "answers": { "<axis-id>": "<option>", "...": "..." }
 }

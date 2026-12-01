@@ -75,7 +75,14 @@ here produces a loop that fails at its first push.
 
 **Ask whether to block new code comments** (`block_comments`, default `false`).
 Nothing in a repo is evidence for it — a codebase with few comments may be a
-habit, not a rule — so it is the one project field asked rather than detected.
+habit, not a rule — so it is asked rather than detected.
+
+**Ask whether to run builds in Docker** (`docker_builds`, default `false`). Yes
+makes `verify.sh` run every build and lint step in a memory-limited container,
+one at a time machine-wide; tests stay on the host. Mention it when the repo is
+large (a big solution, a heavy frontend build) or the team runs several loops at
+once — those are the cases it exists for. It needs Docker running for every
+verify. Nothing in a repo decides this either, so ask.
 
 **If the repo git-ignores `docs/plans/` or `docs/qa/`, say so.** The generated
 setup treats them as visible-but-unstaged working artifacts, and an ignore rule

@@ -11,10 +11,11 @@
   "vars": {
     "name": "ASP.NET Core",
     "version": "10", "swashbuckle_version": "10.3.1",
+    "docker_image": "mcr.microsoft.com/dotnet/sdk:10.0.301-noble", "docker_toolchain": "dotnet",
     "src_dir": "src/<% project.pascal %>.Api",
     "app_dir": "src/<% project.pascal %>.Api",
     "common_dir": "src/<% project.pascal %>.Api/Common",
-    "solution": "<% project.pascal %>.sln",
+    "solution": "<% project.pascal %>.slnx",
     "dev_port": "5080",
     "dev_https_port": "7080",
     "claude_rules": [
@@ -81,6 +82,10 @@
         "run": "dotnet new sln --name <% project.pascal %>"
       },
       {
+        "run": "dotnet new gitignore",
+        "note": "bin/ and obj/ must be ignored, or every build changes the tree verify-stamp.sh hashes"
+      },
+      {
         "run": "dotnet new webapi --framework net<% backend-framework.version %>.0 --use-controllers --name <% project.pascal %>.Api --output src/<% project.pascal %>.Api"
       },
       {
@@ -126,7 +131,8 @@
           "full",
           "integration"
         ],
-        "run": "dotnet build <% backend.solution %> -v q --nologo"
+        "run": "dotnet build <% backend.solution %> -v q --nologo",
+        "docker": true
       },
       {
         "order": 40,
@@ -137,7 +143,8 @@
           "full",
           "integration"
         ],
-        "run": "dotnet test <% backend.solution %> -v q --nologo --no-build"
+        "run": "dotnet test <% backend.solution %> -v q --nologo --no-build",
+        "docker_host_run": "set --; for d in obj/docker/bin/*/debug; do [ -f \"$d/testhost.dll\" ] || continue; p=${d%/debug}; set -- \"$@\" \"$d/${p##*/}.dll\"; done; if [ $# -eq 0 ]; then echo 'no test project under obj/docker/bin (backend-build puts them there)'; exit 0; fi; dotnet test \"$@\" --nologo"
       }
     ],
     "err_patterns": [

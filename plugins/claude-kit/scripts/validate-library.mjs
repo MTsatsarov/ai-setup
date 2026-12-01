@@ -128,6 +128,10 @@ function checkStructure(lib) {
     for (const ax of def.contributor_order ?? []) {
       if (!axisIds.has(ax)) err(`slots.json: ${kind} "${name}" contributor_order names unknown axis "${ax}"`);
     }
+    // A misspelt flag would gate the file off in every project, silently.
+    if (def.only_if_project !== undefined && !PROJECT_FLAGS.includes(def.only_if_project)) {
+      err(`slots.json: ${kind} "${name}" only_if_project "${def.only_if_project}" is not a project flag (${PROJECT_FLAGS.join(', ')})`);
+    }
   };
 
   for (const [slot, def] of Object.entries(lib.slots)) {
@@ -188,6 +192,9 @@ function legalCombinations(lib) {
   return out;
 }
 
+/** The strictly-boolean project options resolve.mjs knows — what `only_if_project` may name. */
+const PROJECT_FLAGS = ['block_comments', 'docker_builds'];
+
 function checkCombinations(lib) {
   const combos = legalCombinations(lib);
   if (!combos.length) {
@@ -199,21 +206,25 @@ function checkCombinations(lib) {
     const label = Object.entries(answers)
       .map(([a, o]) => `${a}=${o}`)
       .join(' ');
-    try {
-      const plan = resolvePlan({
-        project: { name: 'Validation Probe' },
-        answers,
-      });
-      for (const agent of plan.agents) {
-        for (const skill of agent.vars.skills) {
-          if (!plan.slots.some((s) => s.emit === skill)) {
-            err(`[${label}] agent ${agent.name} lists skill "${skill}" with no provider`);
+    // With docker_builds on as well: it reroutes verify.sh's steps and needs a
+    // toolchain image from every framework that marks a step `docker: true`.
+    for (const docker_builds of [false, true]) {
+      try {
+        const plan = resolvePlan({
+          project: { name: 'Validation Probe', docker_builds },
+          answers,
+        });
+        for (const agent of plan.agents) {
+          for (const skill of agent.vars.skills) {
+            if (!plan.slots.some((s) => s.emit === skill)) {
+              err(`[${label}] agent ${agent.name} lists skill "${skill}" with no provider`);
+            }
           }
         }
+        buildPayload(plan); // renders every template with real values
+      } catch (e) {
+        err(`[${label}${docker_builds ? ' docker_builds' : ''}] ${e.message}`);
       }
-      buildPayload(plan); // renders every template with real values
-    } catch (e) {
-      err(`[${label}] ${e.message}`);
     }
   }
   return combos.length;

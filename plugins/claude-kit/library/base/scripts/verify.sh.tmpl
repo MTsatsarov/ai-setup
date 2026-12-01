@@ -35,6 +35,10 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$SCRIPT_DIR/verify-stamp.sh"
 <% if code_rules.enabled %>CODE_RULES="$(cd "$SCRIPT_DIR/../hooks" && pwd)/code-rules.sh"
+<% end %><% if docker.enabled %># Build and lint steps run in a memory-limited container, one at a time
+# machine-wide (project.docker_builds). Tests stay on the host. See the
+# docker-env skill.
+DOCKER_BUILD="$SCRIPT_DIR/docker-build.sh"
 <% end %>
 TIER="${1:-quick}"
 SCOPE="${2:-auto}"
@@ -64,7 +68,6 @@ if [[ -z "$WORKDIR" ]]; then
     echo "❌ not inside a git repository and no workdir given" >&2; exit 2; }
 fi
 cd "$WORKDIR" || { echo "❌ cannot cd to $WORKDIR" >&2; exit 2; }
-
 RUNDIR=$(mktemp -d -t <% project.slug %>-verify)
 LOG="$RUNDIR/verify.log"
 trap 'rm -rf "$RUNDIR"' EXIT
@@ -159,7 +162,7 @@ runs_at_tier() {  # runs_at_tier "<space-separated tiers>"
 # =====================================================
 <% each verify.legs %>
 leg_<% .id %>() {
-<% each .steps %>  runs_at_tier "<% .tiers_csv %>" && step <% .order %> "<% .name %>" bash -c '<% .run_sh %>'
+<% each .steps %>  runs_at_tier "<% .tiers_csv %>" && step <% .order %> "<% .name %>" <% if .in_docker %>"$DOCKER_BUILD" --worktree "$PWD" "<% .name %>"<% end %><% unless .in_docker %>bash -c '<% .run_sh %>'<% end %>
 <% end %>  :
 }
 <% end %>

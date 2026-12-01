@@ -10,6 +10,7 @@
   "vars": {
     "name": "Next.js",
     "version": "16", "cli_version": "16.4.6",
+    "docker_image": "node:24.19.0-bookworm-slim", "docker_toolchain": "node",
     "app_dir": "apps/web",
     "src_dir": "apps/web/src",
     "component_dir": "apps/web/src/components",
@@ -83,7 +84,8 @@
           "full",
           "integration"
         ],
-        "run": "npm --prefix apps/web run lint"
+        "run": "npm --prefix apps/web run lint",
+        "docker": true
       },
       {
         "order": 21,
@@ -93,7 +95,8 @@
           "full",
           "integration"
         ],
-        "run": "npm --prefix apps/web run build"
+        "run": "npm --prefix apps/web run build",
+        "docker": true
       }
     ],
     "err_patterns": [

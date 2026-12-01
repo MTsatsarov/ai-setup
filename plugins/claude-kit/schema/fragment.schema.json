@@ -317,6 +317,15 @@
               "run": {
                 "type": "string",
                 "minLength": 1
+              },
+              "docker": {
+                "type": "boolean",
+                "$comment": "Runs this step in the area's toolchain container when project.docker_builds is on. Builds and lint only — tests stay on the host. The area's framework must declare docker_image and docker_toolchain (node | dotnet)."
+              },
+              "docker_host_run": {
+                "type": "string",
+                "minLength": 1,
+                "$comment": "Replaces `run` for this HOST step when project.docker_builds is on, for a step that consumes what a containerised build produced — e.g. .NET tests run from the DLLs in obj/docker instead of `--no-build` against the solution."
               }
             }
           }
