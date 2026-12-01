@@ -83,6 +83,7 @@ model's head**. A counter you cannot read back after a compact is not a cap.
 | `/list-skills [filter] [--full]` | every skill with what it does, read from the frontmatter at run time |
 | `/trace-ticket <file:line\|"symbol">` | why does this code exist — line → commit → PR, quoting the record, never inventing a reason |
 | `/regenerate-migration [branch] [name]` | rebuild your Drizzle ORM migration on top of a `main` that gained one first, and prove the result |
+| `/retro [days]` | turn recurring human review comments into code rules (`code-rules.local.tsv`), knowledge entries or skill edits — evidence first, applied only on approval |
 
 ### The state file
 
@@ -121,6 +122,7 @@ furniture.
 | `review-plan.sh prepare\|check\|merge` | everything around the `pr-reviewer` agents: the worktree, hunks, lint rows and shards; proof every hunk was reviewed; one merged finding list |
 | `review-lint.sh <tree> <base> [files]` | every code rule and review rule over the lines a change adds, as `certain` / `candidate` rows — review-time only, never blocks an edit |
 | `statusline.sh` | one line, never blocks, always exits 0 |
+| `trace-ticket.sh` | the line → commit → PR walk `/trace-ticket` reads, cached |
 
 ### verify.sh tiers
 
@@ -140,6 +142,7 @@ furniture.
 | `protect-generated-files.sh` | PreToolUse · Edit/Write | generated files stay generated |
 | `code-rules.sh` | PreToolUse · Edit/Write | the mechanical code rules — blocks only an increase, so legacy files stay editable |
 | `post-compact-reminder.sh` | SessionStart · compact | re-injects the rules and where the counters live |
+| `notify.sh` | Notification | a desktop notification on macOS, Windows (WSL / Git Bash) or Linux; never fails a session |
 
 `test-protect-plan-artifacts.sh` is the fixture for the first one, and
 `test-code-rules.sh` replays every code rule's bad and good example through the
@@ -148,6 +151,13 @@ through the reviewer's sweep, and `scripts/test-review-plan.sh` covers the revie
 sharding, coverage check and merge. **Run them after any edit to their patterns.** A PreToolUse hook that errors exits 2, which the
 harness reads as *blocked* — so a broken guard is indistinguishable from a
 working one until it blocks something you needed.
+
+## Yours, not generated
+
+`.claude/settings.local.json`, `.claude/knowledge/` and `.claude/code-rules.local.tsv`
+are never written by the generator, and `/claude-kit:update-setup` never touches
+them. Everything else here is listed in `.claude/.claude-kit-manifest.json`; an
+update replaces what nobody edited and keeps — and reports — what someone did.
 
 ## Permissions
 

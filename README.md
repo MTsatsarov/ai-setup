@@ -65,8 +65,21 @@ in without forking the NestJS body.
 
 `/claude-kit:new-project` **scaffolds the running application** (via the stack's own CLIs —
 `nest new`, `dotnet new`, `create-next-app`, `create vite`, `ng new`) **and** generates the
-matching `.claude/` payload. `tests/run.sh` resolves + renders every one of the **648** legal
-axis combinations.
+matching `.claude/` payload. Every scaffold command names an exact version — .NET 10 / EF Core
+10, NestJS 11, Next.js 16, Vite 8, Angular 21 + PrimeNG 21, MUI 9, shadcn 4 — and each pin's
+reason lives in its fragment's `$comment`. `tests/run.sh` resolves + renders every one of the
+**648** legal axis combinations, with every project option off and on.
+
+### Project options
+
+Team choices rather than stack choices — asked in the interview, all off by default:
+
+| Option | Adds |
+|---|---|
+| `block_comments` | code rules that block new code comments |
+| `private_setup` | `.claude/` kept out of git; commit messages, PR text and review comments that name the setup are refused (the name list is generated) |
+| `evals` | `.claude/evals/`: A/B a skill change on frozen cases with blind judging, plus a `/ship` rework scorecard |
+| `docker_builds` | `verify.sh` builds and lints in a memory-limited container, one at a time machine-wide |
 
 Beyond the CLI output, the scaffold lays down the house conventions as **real source files** —
 soft-delete-aware entities, the DbContext/Drizzle wiring, and a generic CRUD base:

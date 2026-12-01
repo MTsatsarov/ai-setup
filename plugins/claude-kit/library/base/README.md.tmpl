@@ -88,6 +88,8 @@ model's head**. A counter you cannot read back after a compact is not a cap.
 | `/trace-ticket <file:line\|"symbol">` | why does this code exist — line → commit → PR<% if tracker.has_tracker %> → <% tracker.name %> task<% end %>, quoting the record, never inventing a reason |
 | `/regenerate-migration [branch] [name]` | rebuild your <% orm.name %> migration on top of a `<% project.base_branch %>` that gained one first, and prove the result |
 <% if frontend.enabled %>| `/manual-qa [id]` | drive the running app in a browser — **outside the loop**, human-triggered |
+<% end %>| `/retro [days]` | turn recurring human review comments into code rules (`code-rules.local.tsv`), knowledge entries or skill edits — evidence first, applied only on approval |
+<% if project.docker_builds %>| `/docker-env` | how builds run in Docker, and what each Docker `CAUSE:` means |
 <% end %>
 ### The state file
 
@@ -125,7 +127,10 @@ furniture.
 | `review-plan.sh prepare\|check\|merge` | everything around the `pr-reviewer` agents: the worktree, hunks, lint rows and shards; proof every hunk was reviewed; one merged finding list |
 | `review-lint.sh <tree> <base> [files]` | every code rule and review rule over the lines a change adds, as `certain` / `candidate` rows — review-time only, never blocks an edit |
 | `statusline.sh` | one line, never blocks, always exits 0 |
-<% if frontend.enabled %>| `qa-env.sh [--start]` | `VERDICT: READY\|BLOCKED`; starts services, **never seeds** |
+| `trace-ticket.sh` | the line → commit → PR<% if tracker.has_tracker %> → task<% end %> walk `/trace-ticket` reads, cached |
+<% if project.private_setup %>| `setup-leak-check.sh [file]` | exit 1 when text names the setup; its name list is generated from what was emitted |
+<% end %><% if project.docker_builds %>| `docker-build.sh <step>` | runs one named build/lint step in a memory-limited container, one at a time machine-wide |
+<% end %><% if frontend.enabled %>| `qa-env.sh [--start]` | `VERDICT: READY\|BLOCKED`; starts services, **never seeds** |
 <% end %>
 ### verify.sh tiers
 
@@ -144,6 +149,7 @@ furniture.
 <% each hooks.all %>| `<% .name %>.sh` | PreToolUse · Edit/Write | generated files stay generated |
 <% end %><% if code_rules.enabled %>| `code-rules.sh` | PreToolUse · Edit/Write | the mechanical code rules<% if code_rules.has_comments %>, no new comments included<% end %> — blocks only an increase, so legacy files stay editable |
 <% end %>| `post-compact-reminder.sh` | SessionStart · compact | re-injects the rules and where the counters live |
+| `notify.sh` | Notification | a desktop notification on macOS, Windows (WSL / Git Bash) or Linux; never fails a session |
 
 `test-protect-plan-artifacts.sh` is the fixture for the first one<% if code_rules.enabled %>, and
 `test-code-rules.sh` replays every code rule's bad and good example through the
@@ -153,6 +159,20 @@ sharding, coverage check and merge. **Run them after any edit to their patterns.
 harness reads as *blocked* — so a broken guard is indistinguishable from a
 working one until it blocks something you needed.
 
+## Yours, not generated
+
+`.claude/settings.local.json`, `.claude/knowledge/` and `.claude/code-rules.local.tsv`
+are never written by the generator, and `/claude-kit:update-setup` never touches
+them. Everything else here is listed in `.claude/.claude-kit-manifest.json`; an
+update replaces what nobody edited and keeps — and reports — what someone did.
+<% if project.evals %>
+## Skill evals
+
+`.claude/evals/` compares two versions of this setup on the same frozen cases —
+`/review-pr` on past PRs, or a past `/ship` task replayed — judges the outputs
+blind and writes a side-by-side report. See `.claude/evals/README.md`. Every run
+costs real model spend.
+<% end %>
 ## Permissions
 
 An unattended run needs an allowlist, and granting one is an explicit human act
