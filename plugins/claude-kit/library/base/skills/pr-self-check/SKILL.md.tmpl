@@ -14,17 +14,21 @@ Hold `.claude/skills/shared/safety-invariants.md` throughout.
 
 ## Step 1 — Fresh findings
 
-Dispatch the `pr-reviewer` agent with the PR brief from the **Dispatch**
-section of `.claude/skills/shared/review-pipeline.md` — verbatim, nothing
-added. Under `/ship`, append `reuse-worktree <the run's worktree>` so the
+Run the review exactly as the **Dispatch** section of
+`.claude/skills/shared/review-pipeline.md` says — prepare, the `pr-reviewer`
+agents with the verbatim brief, the coverage check, the merge — and read
+`<DIR>/findings.md`. Prepare with `review-plan.sh prepare <PR>`; under `/ship`,
+with `review-plan.sh prepare <PR> --worktree <the run's worktree>`, so the
 review reads the branch exactly as the run left it.
 
-Do not review the PR yourself, and do not add, drop or soften any finding it
-returns: the agent's list *is* the finding set. Reviewing your own PR in the
-context that wrote it is precisely the anchoring the agent exists to avoid.
+Do not review the PR yourself, and do not add, drop or soften any finding: the
+merged list *is* the finding set. Reviewing your own PR in the context that
+wrote it is precisely the anchoring the agents exist to avoid. Hunks under
+`## Not covered` were seen by no reviewer — carry them into the report.
 
-The agent leaves the worktree in place and names it in its output — removal is
-this skill's job, and only at the very end.
+The worktree and its `<worktree>.review` dir stay in place — removal is this
+skill's job, and only at the very end: `rm -rf <worktree>.review` always, and
+`git worktree remove --force <worktree>` only for one `prepare` created.
 
 ## Step 2 — Existing human comments
 
@@ -50,7 +54,7 @@ worktree, which is about to be removed. Resolve it with:
 MAIN=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 ```
 
-Zero findings: say `No issues found.`, remove the worktree, stop.
+Zero findings: say `No issues found.`, clean up as Step 1 says, stop.
 
 ## Step 5 — The gate
 
@@ -62,11 +66,12 @@ The report must be the **final message of the turn**.
 
 ## Step 6 — Fix, re-verify, re-review
 
-Delegate by area. Then `.claude/scripts/verify.sh full`. Then dispatch a
-**fresh** `pr-reviewer` with the same brief plus `reuse-worktree <path>` —
-round 2 costs a fraction of round 1, which is what makes iterating to zero
-findings affordable. Never continue the round-1 agent: it would re-review
-anchored on its own earlier list.
+Delegate by area. Then `.claude/scripts/verify.sh full`. Then run the Dispatch
+steps again over the fixed code — `review-plan.sh prepare <PR> --worktree
+<path>` re-lists the hunks and re-runs the lint as the code now stands — with
+**fresh** `pr-reviewer` agents. Round 2 costs a fraction of round 1, which is
+what makes iterating to zero findings affordable. Never continue a round-1
+agent: it would re-review anchored on its own earlier list.
 
 Round counter in `selfCheck.round`, **written before the round runs**, capped
 at 2.
@@ -84,8 +89,8 @@ The push guard blocks any HEAD whose tree `verify.sh` never passed (invariant
 3). Commit everything the last `full` run verified — leave a file out and HEAD
 is code that was never verified as a whole, so the push is refused.
 
-Then, and only then, `git worktree remove --force <path>`. Pushing after the
-removal pushes nothing.
+Then, and only then, `git worktree remove --force <path>; rm -rf <path>.review`.
+Pushing after the removal pushes nothing.
 
 ## `--auto` mode
 

@@ -14,11 +14,16 @@ particular.
 
 ## Step 1 — Run the review pipeline
 
-Dispatch the `pr-reviewer` agent with the working-tree brief from the
-**Dispatch** section of `.claude/skills/shared/review-pipeline.md` — verbatim,
-nothing added, with the absolute path of the tree you are working in. Do not
-review the change yourself, and do not add, drop or soften any finding it
-returns: the agent's list *is* the finding set.
+Run the review exactly as the **Dispatch** section of
+`.claude/skills/shared/review-pipeline.md` says, preparing with
+`review-plan.sh prepare --working-tree <absolute path of the tree you are
+working in>`, and read `<DIR>/findings.md`. Do not review the change yourself,
+and do not add, drop or soften any finding: the merged list *is* the finding
+set. Hunks under `## Not covered` were seen by no reviewer — carry them into the
+report.
+
+The review dir (`<tree>.review`, next to the tree) is yours to remove when the
+skill ends: `rm -rf <tree>.review`. The tree itself is never removed.
 
 Reviewing your own work is not a reason for leniency. The pipeline's
 completeness contract is explicit that the finding set does not depend on who
@@ -95,10 +100,12 @@ verbatim:
 
 ## Step 7 — Re-review, the exit condition
 
-Dispatch a **fresh** `pr-reviewer` over the **fixed** code, with the same
-brief. This is what makes this a loop rather than a single pass: fixes introduce
-their own findings, and one pass never sees them. Never continue the round-1
-agent — it would re-review anchored on its own earlier list.
+Run the Dispatch steps again over the **fixed** code — `prepare --working-tree`
+again, so the hunks and lint rows are the code as it now stands — with
+**fresh** `pr-reviewer` agents. This is what makes this a loop rather than a
+single pass: fixes introduce their own findings, and one pass never sees them.
+Never continue a round-1 agent — it would re-review anchored on its own earlier
+list.
 
 **Read the round number from the state file, and write it before the round
 runs:**

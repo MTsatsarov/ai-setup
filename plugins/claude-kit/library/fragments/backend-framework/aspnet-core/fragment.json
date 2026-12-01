@@ -202,5 +202,33 @@
       "bad": "var total = 1; // running total",
       "good": "var url = \"http://example.com/a\";"
     }
+  ],
+  "review_rules": [
+    {
+      "id": "backend-console",
+      "certainty": "certain",
+      "include": [
+        "<% backend.src_dir %>/*.cs"
+      ],
+      "pattern": "(^|[^[:alnum:]_.])Console\\.(Write|WriteLine|Error\\.Write|Error\\.WriteLine)[[:space:]]*\\(",
+      "message": "Console output left in the application. Log through an injected ILogger<T>, or remove it.",
+      "sample": "<% backend.src_dir %>/Features/Feature/FeatureService.cs",
+      "bad": "Console.WriteLine($\"loaded {items.Count}\");",
+      "good": "logger.LogDebug(\"Loaded {Count}\", items.Count);"
+    },
+    {
+      "id": "backend-fq-type",
+      "certainty": "candidate",
+      "include": [
+        "<% backend.src_dir %>/*.cs",
+        "<% backend.test_dir %>/*.cs"
+      ],
+      "pattern": "(^|[^[:alnum:]_.\"])(System|Microsoft)\\.[A-Z][[:alnum:]_]*\\.[[:alnum:]_.]*[A-Z]",
+      "unless": "^[[:space:]]*(global[[:space:]]+)?(using|namespace)[[:space:]]",
+      "message": "A fully-qualified type name. Add the using (or a using alias when two names clash) and shorten it.",
+      "sample": "<% backend.src_dir %>/Features/Feature/FeatureService.cs",
+      "bad": "var json = System.Text.Json.JsonSerializer.Serialize(item);",
+      "good": "var json = JsonSerializer.Serialize(item);"
+    }
   ]
 }

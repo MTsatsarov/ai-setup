@@ -192,5 +192,39 @@
       "bad": "const total = 1; // running total",
       "good": "const url = 'http://example.com/a';"
     }
+  ],
+  "review_rules": [
+    {
+      "id": "frontend-console",
+      "certainty": "certain",
+      "include": [
+        "<% frontend.src_dir %>/*.ts",
+        "<% frontend.src_dir %>/*.tsx"
+      ],
+      "exclude": [
+        "<% frontend.app_dir %>/*.test.ts",
+        "<% frontend.app_dir %>/*.test.tsx",
+        "<% frontend.app_dir %>/*.spec.ts",
+        "<% frontend.app_dir %>/*.spec.tsx"
+      ],
+      "pattern": "(^|[^[:alnum:]_$.])console\\.(log|error|warn|info|debug|trace)[[:space:]]*\\(",
+      "message": "console output left in the app. Remove it, or log on the server through the project's logger.",
+      "sample": "<% frontend.src_dir %>/lib/feature.ts",
+      "bad": "console.log('loaded', items);",
+      "good": "logger.debug('loaded');"
+    },
+    {
+      "id": "frontend-relative-import",
+      "certainty": "candidate",
+      "include": [
+        "<% frontend.src_dir %>/*.ts",
+        "<% frontend.src_dir %>/*.tsx"
+      ],
+      "pattern": "from[[:space:]]+['\"](\\.\\./){3,}",
+      "message": "A relative import three or more levels up. Import through the @/ alias instead, unless the file genuinely sits beside its target.",
+      "sample": "<% frontend.src_dir %>/app/feature/edit/page.tsx",
+      "bad": "import { api } from '../../../lib/api';",
+      "good": "import { api } from '@/lib/api';"
+    }
   ]
 }

@@ -309,6 +309,22 @@
         "tracker"
       ]
     },
+    "review-plan.sh": {
+      "body": "base/scripts/review-plan.sh.tmpl",
+      "$comment": "Everything around the pr-reviewer agents' judgement, done the same way on every run: prepare (worktree, reviewable files, every hunk, the lint sweep, shards), check (every hunk covered, every lint row answered, no certain row rejected), merge (one numbered finding list)."
+    },
+    "review-lint.sh": {
+      "body": "base/scripts/review-lint.sh.tmpl",
+      "$comment": "Sweeps the lines a change adds with every code rule (certain) and every review rule (certain or candidate). Review-time only — never a hook, never in verify.sh, so it cannot block an implementing agent."
+    },
+    "test-review-lint.sh": {
+      "body": "base/scripts/test-review-lint.sh.tmpl",
+      "$comment": "Replays every code and review rule's sample/bad/good through the real review-lint.sh, plus the move, files-list and shard-restriction behaviour."
+    },
+    "test-review-plan.sh": {
+      "body": "base/scripts/test-review-plan.sh.tmpl",
+      "$comment": "Covers shard, check and merge against fixed agent outputs. prepare needs gh and a real PR, so it is exercised by the callers, not here."
+    },
     "qa-env.sh": {
       "body": "base/scripts/qa-env.sh.tmpl",
       "skip_when": {
@@ -362,7 +378,7 @@
       "no_skills": true,
       "requires_vars": ["description"],
       "vars": {
-        "description": "Reviews one change — a PR or a working-tree diff — with the shared review pipeline, in a clean context, and returns the raw finding list. Never edits code, never posts to GitHub."
+        "description": "Reviews one shard of a change — a PR or a working-tree diff, prepared by review-plan.sh — with the shared review pipeline, in a clean context, and writes the raw finding list to the review dir. Never edits code, never posts to GitHub."
       },
       "$comment": "Runs shared/review-pipeline.md in a clean context for every caller (/review-pr, /pr-self-check, /self-check). A reviewer that shares a context with the implementer anchors on why each line is right and finds less. Stack-independent: the pipeline loads the stack's skills itself, so the agent contributes no vars."
     }
