@@ -75,6 +75,18 @@ case_rule 'frontend-focused-test' 'angular/src/app/feature/feature.service.spec.
 case_rule 'frontend-ts-comment' 'angular/src/app/feature/feature.service.ts' 'const total = 1; // running total' 'const url = '\''http://example.com/a'\'';'
 case_rule 'frontend-html-comment' 'angular/src/app/feature/feature.component.html' '<!-- header -->' '<h1>Header</h1>'
 
+# --- project-owned rules (.claude/code-rules.local.tsv) ---------------------
+LOCAL_RULES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/code-rules.local.tsv"
+LOCAL_SAMPLES=()
+if [[ -f "$LOCAL_RULES" ]]; then
+  while IFS=$'\t' read -r l_id _ _ _ _ l_sample l_bad l_good; do
+    [[ -z "$l_id" || "$l_id" == \#* ]] && continue
+    if [[ -z "$l_good" ]]; then bad "$l_id: code-rules.local.tsv row needs 8 tab-separated fields"; continue; fi
+    case_rule "$l_id" "$l_sample" "$l_bad" "$l_good"
+    LOCAL_SAMPLES+=("$l_sample"$'\t'"$l_bad"$'\t'"$l_good")
+  done <"$LOCAL_RULES"
+fi
+
 # --- outside every rule ----------------------------------------------------
 expect allowed "a path no rule includes" "$(write_json "$REPO/notes/readme.txt" '[Fact(Skip = "flaky")]')"
 expect allowed "a path outside any git repo" "$(write_json "/nonexistent-claude-kit/x.ts" 'anything')"
@@ -93,6 +105,7 @@ write_sample 'angular/src/app/feature/feature.service.ts' 'const user = raw as u
 write_sample 'angular/src/app/feature/feature.service.spec.ts' 'it.skip('\''loads'\'', () => {});'
 write_sample 'angular/src/app/feature/feature.service.ts' 'const total = 1; // running total'
 write_sample 'angular/src/app/feature/feature.component.html' '<!-- header -->'
+for s in ${LOCAL_SAMPLES[@]+"${LOCAL_SAMPLES[@]}"}; do IFS=$'\t' read -r p b _ <<<"$s"; write_sample "$p" "$b"; done
 if "$HOOK" --diff "$REPO" >/dev/null 2>&1; then bad "--diff: passed a branch full of violations"; else ok; fi
 write_sample 'tests/DemoCRM.Tests/Feature/FeatureServiceTests.cs' '[Fact]'
 write_sample 'src/DemoCRM.Api/Features/Feature/FeatureService.cs' 'public string Name { get; set; } = string.Empty;'
@@ -104,6 +117,7 @@ write_sample 'angular/src/app/feature/feature.service.ts' 'const user = parseUse
 write_sample 'angular/src/app/feature/feature.service.spec.ts' 'it('\''loads'\'', () => {});'
 write_sample 'angular/src/app/feature/feature.service.ts' 'const url = '\''http://example.com/a'\'';'
 write_sample 'angular/src/app/feature/feature.component.html' '<h1>Header</h1>'
+for s in ${LOCAL_SAMPLES[@]+"${LOCAL_SAMPLES[@]}"}; do IFS=$'\t' read -r p _ g <<<"$s"; write_sample "$p" "$g"; done
 if OUT=$("$HOOK" --diff "$REPO" 2>&1); then ok; else bad "--diff: failed a clean branch"$'\n'"$OUT"; fi
 
 echo ""

@@ -242,6 +242,14 @@
         "tracker"
       ]
     },
+    "retro": {
+      "owner": "base",
+      "body": "base/skills/retro/SKILL.md.tmpl",
+      "group": "Workflow",
+      "agent": null,
+      "composite": false,
+      "$comment": "Turns recurring human review comments into rules. Its preferred outputs live in files the kit never generates — code-rules.local.tsv and knowledge/ — so a learned rule survives every update-setup."
+    },
     "list-skills": {
       "owner": "base",
       "body": "base/skills/list-skills/SKILL.md.tmpl",

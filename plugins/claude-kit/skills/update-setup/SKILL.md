@@ -21,7 +21,7 @@ generated at all.
 | anything else | a local edit | **CONFLICT** — kept; the new version goes to `.claude-kit/update/<path>` |
 | generated before, not now, untouched | dropped by this version | **remove** |
 | generated before, not now, edited | dropped, but someone cared | **KEEP** |
-| never in a manifest | yours (`settings.local.json`, `knowledge/`, eval runs) | never touched |
+| never in a manifest | yours (`settings.local.json`, `knowledge/`, `code-rules.local.tsv`, eval runs) | never touched |
 
 ## Phase 0 — Locate the kit and the answers
 

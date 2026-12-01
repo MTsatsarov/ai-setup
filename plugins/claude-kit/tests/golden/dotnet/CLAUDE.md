@@ -50,6 +50,7 @@
 - `pr-self-check`
 - `pr-watch`
 - `regenerate-migration`
+- `retro`
 - `review-pr`
 - `self-check`
 - `ship`
@@ -116,6 +117,18 @@ the rest listed in `.claude/hooks/code-rules.sh` — are blocked on Edit/Write,
 and `verify.sh` fails on them over the branch. **A block is a rule break: fix
 the code, never the rule.**
 The rest are prose — which is exactly why they are written down once.
+### Project knowledge and local rules
+
+Two places in `.claude/` belong to this project, not to the generator, and a kit
+update never touches them:
+
+- **`.claude/knowledge/<topic>.md`** — facts that have no skill to live in: an
+  integration's quirk, why a library was chosen, what a past investigation found.
+  Each file opens with one line saying when to read it; `ls .claude/knowledge/`
+  before working on an unfamiliar area. A rule or convention does not go here —
+  it goes where the agent doing that work will read it.
+- **`.claude/code-rules.local.tsv`** — code rules this team's reviews keep asking
+  for, enforced by the same hook as the generated ones. `/retro` adds them.
 
 
 <!--

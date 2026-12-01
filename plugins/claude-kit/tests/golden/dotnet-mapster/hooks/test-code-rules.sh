@@ -68,6 +68,18 @@ case_rule 'backend-skipped-test' 'tests/MapsterShop.Tests/Feature/FeatureService
 case_rule 'backend-suppressed-warning' 'src/MapsterShop.Api/Features/Feature/FeatureService.cs' '#pragma warning disable CS8618' 'public string Name { get; set; } = string.Empty;'
 case_rule 'backend-nowarn' 'src/MapsterShop.Api/Feature.csproj' '<NoWarn>CS1591</NoWarn>' '<Nullable>enable</Nullable>'
 
+# --- project-owned rules (.claude/code-rules.local.tsv) ---------------------
+LOCAL_RULES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/code-rules.local.tsv"
+LOCAL_SAMPLES=()
+if [[ -f "$LOCAL_RULES" ]]; then
+  while IFS=$'\t' read -r l_id _ _ _ _ l_sample l_bad l_good; do
+    [[ -z "$l_id" || "$l_id" == \#* ]] && continue
+    if [[ -z "$l_good" ]]; then bad "$l_id: code-rules.local.tsv row needs 8 tab-separated fields"; continue; fi
+    case_rule "$l_id" "$l_sample" "$l_bad" "$l_good"
+    LOCAL_SAMPLES+=("$l_sample"$'\t'"$l_bad"$'\t'"$l_good")
+  done <"$LOCAL_RULES"
+fi
+
 # --- outside every rule ----------------------------------------------------
 expect allowed "a path no rule includes" "$(write_json "$REPO/notes/readme.txt" '[Fact(Skip = "flaky")]')"
 expect allowed "a path outside any git repo" "$(write_json "/nonexistent-claude-kit/x.ts" 'anything')"
@@ -79,10 +91,12 @@ write_sample() {  # write_sample <sample> <line>
 write_sample 'tests/MapsterShop.Tests/Feature/FeatureServiceTests.cs' '[Fact(Skip = "flaky")]'
 write_sample 'src/MapsterShop.Api/Features/Feature/FeatureService.cs' '#pragma warning disable CS8618'
 write_sample 'src/MapsterShop.Api/Feature.csproj' '<NoWarn>CS1591</NoWarn>'
+for s in ${LOCAL_SAMPLES[@]+"${LOCAL_SAMPLES[@]}"}; do IFS=$'\t' read -r p b _ <<<"$s"; write_sample "$p" "$b"; done
 if "$HOOK" --diff "$REPO" >/dev/null 2>&1; then bad "--diff: passed a branch full of violations"; else ok; fi
 write_sample 'tests/MapsterShop.Tests/Feature/FeatureServiceTests.cs' '[Fact]'
 write_sample 'src/MapsterShop.Api/Features/Feature/FeatureService.cs' 'public string Name { get; set; } = string.Empty;'
 write_sample 'src/MapsterShop.Api/Feature.csproj' '<Nullable>enable</Nullable>'
+for s in ${LOCAL_SAMPLES[@]+"${LOCAL_SAMPLES[@]}"}; do IFS=$'\t' read -r p _ g <<<"$s"; write_sample "$p" "$g"; done
 if OUT=$("$HOOK" --diff "$REPO" 2>&1); then ok; else bad "--diff: failed a clean branch"$'\n'"$OUT"; fi
 
 echo ""

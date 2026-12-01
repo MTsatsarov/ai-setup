@@ -69,6 +69,18 @@ case_rule 'backend-any' 'apps/api/src/feature/feature.service.ts' 'const value: 
 case_rule 'backend-as-unknown-as' 'apps/api/src/feature/feature.service.ts' 'const user = raw as unknown as User;' 'const user = parseUser(raw);'
 case_rule 'backend-focused-test' 'apps/api/src/feature/feature.service.spec.ts' 'it.skip('\''loads'\'', () => {});' 'it('\''loads'\'', () => {});'
 
+# --- project-owned rules (.claude/code-rules.local.tsv) ---------------------
+LOCAL_RULES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/code-rules.local.tsv"
+LOCAL_SAMPLES=()
+if [[ -f "$LOCAL_RULES" ]]; then
+  while IFS=$'\t' read -r l_id _ _ _ _ l_sample l_bad l_good; do
+    [[ -z "$l_id" || "$l_id" == \#* ]] && continue
+    if [[ -z "$l_good" ]]; then bad "$l_id: code-rules.local.tsv row needs 8 tab-separated fields"; continue; fi
+    case_rule "$l_id" "$l_sample" "$l_bad" "$l_good"
+    LOCAL_SAMPLES+=("$l_sample"$'\t'"$l_bad"$'\t'"$l_good")
+  done <"$LOCAL_RULES"
+fi
+
 # --- outside every rule ----------------------------------------------------
 expect allowed "a path no rule includes" "$(write_json "$REPO/notes/readme.txt" '// @ts-ignore')"
 expect allowed "a path outside any git repo" "$(write_json "/nonexistent-claude-kit/x.ts" 'anything')"
@@ -81,11 +93,13 @@ write_sample 'apps/api/src/feature/feature.service.ts' '// @ts-ignore'
 write_sample 'apps/api/src/feature/feature.service.ts' 'const value: any = load();'
 write_sample 'apps/api/src/feature/feature.service.ts' 'const user = raw as unknown as User;'
 write_sample 'apps/api/src/feature/feature.service.spec.ts' 'it.skip('\''loads'\'', () => {});'
+for s in ${LOCAL_SAMPLES[@]+"${LOCAL_SAMPLES[@]}"}; do IFS=$'\t' read -r p b _ <<<"$s"; write_sample "$p" "$b"; done
 if "$HOOK" --diff "$REPO" >/dev/null 2>&1; then bad "--diff: passed a branch full of violations"; else ok; fi
 write_sample 'apps/api/src/feature/feature.service.ts' 'const total = items.length;'
 write_sample 'apps/api/src/feature/feature.service.ts' 'const value: unknown = load();'
 write_sample 'apps/api/src/feature/feature.service.ts' 'const user = parseUser(raw);'
 write_sample 'apps/api/src/feature/feature.service.spec.ts' 'it('\''loads'\'', () => {});'
+for s in ${LOCAL_SAMPLES[@]+"${LOCAL_SAMPLES[@]}"}; do IFS=$'\t' read -r p _ g <<<"$s"; write_sample "$p" "$g"; done
 if OUT=$("$HOOK" --diff "$REPO" 2>&1); then ok; else bad "--diff: failed a clean branch"$'\n'"$OUT"; fi
 
 echo ""

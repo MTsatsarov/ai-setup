@@ -89,6 +89,21 @@ rule 'ui-raw-button' \
   '<button([[:space:]>]|$)' \
   'A raw <button>. Use Button from '\''@/components/ui/button'\'' so every button shares one variant set.'
 
+# Project-owned rules: .claude/code-rules.local.tsv. Never generated, so a kit
+# update never touches it — /retro adds the rules this team's reviews keep
+# asking for here. One rule per line, tab-separated:
+#   id  include  exclude  pattern  message  sample  bad  good
+# An empty field is written `-` (bash collapses consecutive tabs). `#` starts a
+# comment line. test-code-rules.sh replays sample/bad/good like any other rule.
+LOCAL_RULES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/code-rules.local.tsv"
+if [[ -f "$LOCAL_RULES" ]]; then
+  while IFS=$'\t' read -r l_id l_inc l_exc l_pat l_msg _; do
+    [[ -z "$l_id" || "$l_id" == \#* ]] && continue
+    [[ "$l_exc" == "-" ]] && l_exc=""
+    rule "$l_id" "$l_inc" "$l_exc" "$l_pat" "$l_msg"
+  done <"$LOCAL_RULES"
+fi
+
 # Generated and vendored files are never checked: protect-generated-files.sh
 # and protect-migrations.sh own them, and a generated EF migration opens with
 # a comment no human wrote.

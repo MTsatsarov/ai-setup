@@ -70,6 +70,15 @@ rule() {
   '<% .unless_sh %>' \
   '<% .message_sh %>'
 <% end %>
+# project-owned, from .claude/code-rules.local.tsv (see hooks/code-rules.sh)
+LOCAL_RULES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/code-rules.local.tsv"
+if [[ -f "$LOCAL_RULES" ]]; then
+  while IFS=$'\t' read -r l_id l_inc l_exc l_pat l_msg _; do
+    [[ -z "$l_id" || "$l_id" == \#* ]] && continue
+    [[ "$l_exc" == "-" ]] && l_exc=""
+    rule "$l_id" certain "$l_inc" "$l_exc" "$l_pat" '' "$l_msg"
+  done <"$LOCAL_RULES"
+fi
 # Never reviewed line by line: vendored and generated code (the guard hooks own
 # it), lockfiles, the loop's own artifacts, and the generated .claude/ setup.
 NEVER=('node_modules/'<% each hooks.all %><% each .rules %> '<% .path_contains %>'<% end %><% end %>)
