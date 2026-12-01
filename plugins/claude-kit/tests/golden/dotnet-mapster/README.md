@@ -81,6 +81,8 @@ model's head**. A counter you cannot read back after a compact is not a cap.
 | `/review-pr <pr>` | review someone else's PR and post comments |
 | `/ship <id\|"description">` | the stage machine that drives all of the above |
 | `/list-skills [filter] [--full]` | every skill with what it does, read from the frontmatter at run time |
+| `/trace-ticket <file:line\|"symbol">` | why does this code exist — line → commit → PR, quoting the record, never inventing a reason |
+| `/regenerate-migration [branch] [name]` | rebuild your Entity Framework Core migration on top of a `main` that gained one first, and prove the result |
 
 ### The state file
 

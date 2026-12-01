@@ -49,10 +49,12 @@
 - `pr`
 - `pr-self-check`
 - `pr-watch`
+- `regenerate-migration`
 - `review-pr`
 - `self-check`
 - `ship`
 - `task-question`
+- `trace-ticket`
 - `verify-change`
 
 **Frontend**

@@ -24,11 +24,11 @@ set -uo pipefail
 
 PATHS='\.claude/|\.claude-kit/|CLAUDE\.md|SKILL\.md|\.journal\.md|(^|[^[:alnum:]_.-])(docs/plans|docs/qa)(/|[[:space:]]|$)'
 
-SCRIPTS='(^|[^[:alnum:]_.-])(code-rules|list-skills|notify|plan-state|post-compact-reminder|pr|protect-generated-files|protect-migrations|protect-plan-artifacts|qa-env|setup-leak-check|statusline|verify|verify-stamp|test-[a-z-]+)\.sh'
+SCRIPTS='(^|[^[:alnum:]_.-])(code-rules|list-skills|notify|plan-state|post-compact-reminder|pr|protect-generated-files|protect-migrations|protect-plan-artifacts|qa-env|setup-leak-check|statusline|trace-ticket|verify|verify-stamp|test-[a-z-]+)\.sh'
 
 AGENTS='(^|[^[:alnum:]_-])(backend-developer|backend-tester|frontend-developer|pr-reviewer|qa-web)([^[:alnum:]_-]|$)'
 
-COMMANDS='(^|[[:space:]"'"'"'`(])/(backend-code-quality|backend-entities|backend-migrations|backend-models|backend-module|backend-permissions|backend-tests|create-task|frontend-api-client|frontend-components|frontend-forms|frontend-pages|implement-plan|list-skills|loop|manual-qa|plan-task|pr|pr-self-check|pr-watch|review-pr|self-check|ship|verify-change)([^[:alnum:]_/-]|$)'
+COMMANDS='(^|[[:space:]"'"'"'`(])/(backend-code-quality|backend-entities|backend-migrations|backend-models|backend-module|backend-permissions|backend-tests|create-task|frontend-api-client|frontend-components|frontend-forms|frontend-pages|implement-plan|list-skills|loop|manual-qa|plan-task|pr|pr-self-check|pr-watch|regenerate-migration|review-pr|self-check|ship|task-question|trace-ticket|verify-change)([^[:alnum:]_/-]|$)'
 
 DOCS='(^|[^[:alnum:]_-])(qa-test-plan|review-pipeline|run-report|safety-invariants|stop-record|task-journal|tracker-drift-check)([^[:alnum:]_-]|$)'
 

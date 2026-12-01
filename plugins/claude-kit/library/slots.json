@@ -257,7 +257,7 @@
       "agent": null,
       "composite": false,
       "only_when": "docker_builds",
-      "$comment": "How verify.sh's containerised builds work and what to do when one stops with a Docker CAUSE. Exists only with project.docker_builds — `only_if_project` is skip_when's counterpart for a project option rather than an axis."
+      "$comment": "How verify.sh's containerised builds work and what to do when one stops with a Docker CAUSE. Exists only with project.docker_builds — `only_when` is skip_when's counterpart for a project option rather than an axis."
     },
     "manual-qa": {
       "owner": "base",

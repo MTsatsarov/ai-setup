@@ -24,7 +24,7 @@ dotnet ef migrations add <MigrationName> --output-dir Data/Migrations
 This diffs the model against `AppDbContextModelSnapshot.cs`, writes a timestamped migration into
 `Data/Migrations/`, and updates the snapshot. It does **not** touch the database.
 
-`dotnet ef` is a repo-local tool pinned to EF Core 10.0.15 in `.config/dotnet-tools.json`.
+`dotnet ef` is a repo-local tool pinned to EF Core 10.0.15 in `dotnet-tools.json` at the repo root.
 On a fresh clone, or when `dotnet ef` is "not found", run `dotnet tool restore` first. Never install
 it globally — a global `dotnet-ef` of another version is what produces a snapshot the runtime rejects.
 
@@ -77,8 +77,10 @@ connection string that is not present. Ensure the `ConnectionStrings__Default` e
 `appsettings.Development.json` is available.
 
 ### Snapshot conflict after a merge
-Two branches each generated a migration. Do **not** hand-merge the snapshot: remove your migration
-(`dotnet ef migrations remove`), take theirs, re-apply, then regenerate yours on top.
+Two branches each generated a migration. Do **not** hand-merge the snapshot, and do not reach for
+`dotnet ef migrations remove` — it can run your `Down()` against the local database. Run
+`/regenerate-migration`: it drops your migration from git, merges `main`,
+regenerates one migration on top and proves the snapshot is sound.
 
 ### A rename silently drops data
 EF Core cannot tell a rename from a drop-plus-add. Always read the generated file and convert it to

@@ -35,9 +35,11 @@
 - `pr`
 - `pr-self-check`
 - `pr-watch`
+- `regenerate-migration`
 - `review-pr`
 - `self-check`
 - `ship`
+- `trace-ticket`
 - `verify-change`
 
 ### Branching
