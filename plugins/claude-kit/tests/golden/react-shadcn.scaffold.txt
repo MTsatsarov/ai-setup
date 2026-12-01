@@ -9,27 +9,29 @@ Written first (4) — commands below depend on these:
   .claude-kit/scaffold/react-vite/tsconfig.app.json
   .claude-kit/scaffold/react-vite/index.css
 
-Commands (16) — run in order, stopping at the first failure:
+Commands (17) — run in order, stopping at the first failure:
    1. dotnet new sln --name ReactShadcn
-   2. dotnet new webapi --framework net10.0 --use-controllers --name ReactShadcn.Api --output src/ReactShadcn.Api
-   3. dotnet sln add src/ReactShadcn.Api/ReactShadcn.Api.csproj
-   4. dotnet add src/ReactShadcn.Api package Swashbuckle.AspNetCore --version 10.3.1
-   5. rm -f src/ReactShadcn.Api/WeatherForecast.cs src/ReactShadcn.Api/Controllers/WeatherForecastController.cs
+   2. dotnet new gitignore
+      note: bin/ and obj/ must be ignored, or every build changes the tree verify-stamp.sh hashes
+   3. dotnet new webapi --framework net10.0 --use-controllers --name ReactShadcn.Api --output src/ReactShadcn.Api
+   4. dotnet sln add src/ReactShadcn.Api/ReactShadcn.Api.csproj
+   5. dotnet add src/ReactShadcn.Api package Swashbuckle.AspNetCore --version 10.3.1
+   6. rm -f src/ReactShadcn.Api/WeatherForecast.cs src/ReactShadcn.Api/Controllers/WeatherForecastController.cs
       note: the template's sample endpoint is replaced by the first real feature
-   6. dotnet add src/ReactShadcn.Api package Microsoft.EntityFrameworkCore --version 10.0.15
-   7. dotnet add src/ReactShadcn.Api package Microsoft.EntityFrameworkCore.Design --version 10.0.15
-   8. dotnet add src/ReactShadcn.Api package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.4
-   9. dotnet new tool-manifest && dotnet tool install dotnet-ef --version 10.0.15
+   7. dotnet add src/ReactShadcn.Api package Microsoft.EntityFrameworkCore --version 10.0.15
+   8. dotnet add src/ReactShadcn.Api package Microsoft.EntityFrameworkCore.Design --version 10.0.15
+   9. dotnet add src/ReactShadcn.Api package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.4
+  10. dotnet new tool-manifest && dotnet tool install dotnet-ef --version 10.0.15
       note: a repo-local tool, pinned to the EF Core version: `dotnet ef` matches the runtime packages, and a fresh clone gets it with `dotnet tool restore`
-  10. dotnet add src/ReactShadcn.Api package AutoMapper --version 17.0.0
-  11. mkdir -p apps
+  11. dotnet add src/ReactShadcn.Api package AutoMapper --version 17.0.0
+  12. mkdir -p apps
       note: create-vite needs the parent dir to exist
-  12. npm create vite@9.4.0 apps/web -- --template react-ts
-  13. npm --prefix apps/web install react-router-dom@7.18.7 tailwindcss@4.3.5 @tailwindcss/vite@4.3.5 react-hook-form@7.92.0 zod@4.6.7 @hookform/resolvers@7.0.10
-  14. cp .claude-kit/scaffold/react-vite/vite.config.ts apps/web/vite.config.ts && cp .claude-kit/scaffold/react-vite/tsconfig.json apps/web/tsconfig.json && cp .claude-kit/scaffold/react-vite/tsconfig.app.json apps/web/tsconfig.app.json && cp .claude-kit/scaffold/react-vite/index.css apps/web/src/index.css
+  13. npm create vite@9.4.0 apps/web -- --template react-ts
+  14. npm --prefix apps/web install react-router-dom@7.18.7 tailwindcss@4.3.5 @tailwindcss/vite@4.3.5 react-hook-form@7.92.0 zod@4.6.7 @hookform/resolvers@7.0.10
+  15. cp .claude-kit/scaffold/react-vite/vite.config.ts apps/web/vite.config.ts && cp .claude-kit/scaffold/react-vite/tsconfig.json apps/web/tsconfig.json && cp .claude-kit/scaffold/react-vite/tsconfig.app.json apps/web/tsconfig.app.json && cp .claude-kit/scaffold/react-vite/index.css apps/web/src/index.css
       note: overwrite create-vite defaults with the Tailwind + @/* alias config the ui-kit step depends on
-  15. npx shadcn@4.23.1 init -d -y
-  16. npm --prefix apps/web install @base-ui/react@1.9.0 class-variance-authority@0.7.1 clsx@2.1.1 tailwind-merge@3.7.2 tw-animate-css@1.4.0 shadcn@4.23.1 @fontsource-variable/geist@5.3.0 lucide-react@1.85.0
+  16. npx shadcn@4.23.1 init -d -y
+  17. npm --prefix apps/web install @base-ui/react@1.9.0 class-variance-authority@0.7.1 clsx@2.1.1 tailwind-merge@3.7.2 tw-animate-css@1.4.0 shadcn@4.23.1 @fontsource-variable/geist@5.3.0 lucide-react@1.85.0
 
 Convention files (8) — rendered from the library, then written:
   src/ReactShadcn.Api/Common/Entities/AuditedEntity.cs

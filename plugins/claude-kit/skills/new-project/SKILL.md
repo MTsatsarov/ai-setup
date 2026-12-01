@@ -86,6 +86,11 @@ Also collect, in one final `AskUserQuestion` or as plain follow-up questions:
   plus a scorecard of how much human rework each `/ship` PR still needed. It is
   for teams that change their skills or upgrade the kit and want evidence;
   every run costs real model spend. Needs `python3`, `gh` and `claude`.
+- **run builds in Docker?** — yes/no, default **no**. Yes makes `verify.sh` run
+  every build and lint step in a memory-limited container, one at a time across
+  the machine, so parallel `/ship` runs stop pushing the host into swap. Tests stay
+  on the host. Worth it for large solutions or several loops at once; it needs
+  Docker running for every verify, and the first build pulls the toolchain image.
 
 ## Phase 2 — Write the answers
 
@@ -105,7 +110,8 @@ Write `.claude-kit/answers.json`:
     "base_branch": "<main, or the project's base branch>",
     "block_comments": false,
     "private_setup": false,
-    "evals": false
+    "evals": false,
+    "docker_builds": false
   },
   "answers": { "<axis-id>": "<option>", "...": "..." }
 }

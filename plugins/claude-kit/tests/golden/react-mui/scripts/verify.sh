@@ -64,7 +64,6 @@ if [[ -z "$WORKDIR" ]]; then
     echo "❌ not inside a git repository and no workdir given" >&2; exit 2; }
 fi
 cd "$WORKDIR" || { echo "❌ cannot cd to $WORKDIR" >&2; exit 2; }
-
 RUNDIR=$(mktemp -d -t react-mui-verify)
 LOG="$RUNDIR/verify.log"
 trap 'rm -rf "$RUNDIR"' EXIT

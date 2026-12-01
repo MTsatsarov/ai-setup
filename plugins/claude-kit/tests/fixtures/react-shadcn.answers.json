@@ -1,8 +1,9 @@
 {
-  "$comment": "Pins the new React (Vite) frontend with shadcn extended to Vite. Exercises shadcn init on the Vite baseline (root-tsconfig baseUrl + @ alias) and the <> provider fragments.",
+  "$comment": "Pins the new React (Vite) frontend with shadcn extended to Vite. Exercises shadcn init on the Vite baseline (root-tsconfig baseUrl + @ alias) and the <> provider fragments. The only fixture with project.docker_builds: ASP.NET Core + React covers both toolchains (dotnet artifacts output, node_modules volumes) of docker-build.sh.",
   "project": {
     "name": "React Shadcn",
-    "notification_title": "react-shadcn"
+    "notification_title": "react-shadcn",
+    "docker_builds": true
   },
   "answers": {
     "backend-framework": "aspnet-core",

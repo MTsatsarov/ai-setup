@@ -18,7 +18,7 @@ import { buildPayload } from './render.mjs';
 
 // Every boolean project option. only_when may name one, and the probe below
 // renders both sides of each. A new option is added here once.
-const PROJECT_FLAGS = ['block_comments', 'private_setup', 'evals'];
+const PROJECT_FLAGS = ['block_comments', 'private_setup', 'evals', 'docker_builds'];
 
 const problems = [];
 const err = (msg) => problems.push(msg);
@@ -198,6 +198,7 @@ function legalCombinations(lib) {
   return out;
 }
 
+
 function checkCombinations(lib) {
   const combos = legalCombinations(lib);
   if (!combos.length) {
@@ -206,30 +207,29 @@ function checkCombinations(lib) {
   }
 
   // Project flags switch template branches on and off (private_setup adds
-  // leak guards inside existing hooks, block_comments adds rules), so a probe
-  // with every flag off never renders the "on" side and vice versa. Alternate:
-  // every combination still renders, and across neighbouring combinations both
-  // sides of every flag do.
+  // leak guards inside existing hooks, docker_builds reroutes verify.sh and
+  // needs a toolchain image from every framework with a `docker: true` step),
+  // so every combination renders twice: all flags off, all flags on.
   const FLAGS_ON = Object.fromEntries(PROJECT_FLAGS.map((f) => [f, true]));
-  for (const [i, answers] of combos.entries()) {
+  for (const answers of combos) {
     const label = Object.entries(answers)
       .map(([a, o]) => `${a}=${o}`)
-      .join(' ') + (i % 2 ? ' [flags on]' : '');
-    try {
-      const plan = resolvePlan({
-        project: { name: 'Validation Probe', ...(i % 2 ? FLAGS_ON : {}) },
-        answers,
-      });
-      for (const agent of plan.agents) {
-        for (const skill of agent.vars.skills) {
-          if (!plan.slots.some((s) => s.emit === skill)) {
-            err(`[${label}] agent ${agent.name} lists skill "${skill}" with no provider`);
+      .join(' ');
+    for (const flags of [{}, FLAGS_ON]) {
+      const tag = Object.keys(flags).length ? ' [flags on]' : '';
+      try {
+        const plan = resolvePlan({ project: { name: 'Validation Probe', ...flags }, answers });
+        for (const agent of plan.agents) {
+          for (const skill of agent.vars.skills) {
+            if (!plan.slots.some((s) => s.emit === skill)) {
+              err(`[${label}${tag}] agent ${agent.name} lists skill "${skill}" with no provider`);
+            }
           }
         }
+        buildPayload(plan); // renders every template with real values
+      } catch (e) {
+        err(`[${label}${tag}] ${e.message}`);
       }
-      buildPayload(plan); // renders every template with real values
-    } catch (e) {
-      err(`[${label}] ${e.message}`);
     }
   }
   return combos.length;

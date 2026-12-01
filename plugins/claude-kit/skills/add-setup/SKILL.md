@@ -97,6 +97,13 @@ task under two versions of the setup (`local`, `ref:`, `pr:`, `kit:<path>`,
 Every run costs real model spend, so it is opt-in; it needs `python3`, `gh` and
 `claude`.
 
+**Ask whether to run builds in Docker** (`docker_builds`, default `false`). Yes
+makes `verify.sh` run every build and lint step in a memory-limited container,
+one at a time machine-wide; tests stay on the host. Mention it when the repo is
+large (a big solution, a heavy frontend build) or the team runs several loops at
+once — those are the cases it exists for. It needs Docker running for every
+verify. Nothing in a repo decides this either, so ask.
+
 **If the repo git-ignores `docs/plans/` or `docs/qa/`, say so.** The generated
 setup treats them as visible-but-unstaged working artifacts, and an ignore rule
 makes three shared files describe a mechanism the repo does not have.

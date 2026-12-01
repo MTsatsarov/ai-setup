@@ -35,6 +35,10 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$SCRIPT_DIR/verify-stamp.sh"
 CODE_RULES="$(cd "$SCRIPT_DIR/../hooks" && pwd)/code-rules.sh"
+# Build and lint steps run in a memory-limited container, one at a time
+# machine-wide (project.docker_builds). Tests stay on the host. See the
+# docker-env skill.
+DOCKER_BUILD="$SCRIPT_DIR/docker-build.sh"
 
 TIER="${1:-quick}"
 SCOPE="${2:-auto}"
@@ -64,7 +68,6 @@ if [[ -z "$WORKDIR" ]]; then
     echo "❌ not inside a git repository and no workdir given" >&2; exit 2; }
 fi
 cd "$WORKDIR" || { echo "❌ cannot cd to $WORKDIR" >&2; exit 2; }
-
 RUNDIR=$(mktemp -d -t react-shadcn-verify)
 LOG="$RUNDIR/verify.log"
 trap 'rm -rf "$RUNDIR"' EXIT
@@ -163,18 +166,18 @@ runs_at_tier() {  # runs_at_tier "<space-separated tiers>"
 # =====================================================
 
 leg_backend() {
-  runs_at_tier "quick tests full integration" && step 10 "backend-build" bash -c 'dotnet build ReactShadcn.sln -v q --nologo'
+  runs_at_tier "quick tests full integration" && step 10 "backend-build" "$DOCKER_BUILD" --worktree "$PWD" "backend-build"
   :
 }
 
 leg_frontend() {
-  runs_at_tier "quick full integration" && step 20 "frontend-lint" bash -c 'npm --prefix apps/web run lint'
-  runs_at_tier "quick full integration" && step 21 "frontend-build" bash -c 'npm --prefix apps/web run build'
+  runs_at_tier "quick full integration" && step 20 "frontend-lint" "$DOCKER_BUILD" --worktree "$PWD" "frontend-lint"
+  runs_at_tier "quick full integration" && step 21 "frontend-build" "$DOCKER_BUILD" --worktree "$PWD" "frontend-build"
   :
 }
 
 leg_tests() {
-  runs_at_tier "tests full integration" && step 40 "backend-test" bash -c 'dotnet test ReactShadcn.sln -v q --nologo --no-build'
+  runs_at_tier "tests full integration" && step 40 "backend-test" bash -c 'set --; for d in obj/docker/bin/*/debug; do [ -f "$d/testhost.dll" ] || continue; p=${d%/debug}; set -- "$@" "$d/${p##*/}.dll"; done; if [ $# -eq 0 ]; then echo '\''no test project under obj/docker/bin (backend-build puts them there)'\''; exit 0; fi; dotnet test "$@" --nologo'
   :
 }
 
@@ -258,6 +261,24 @@ done < <(find "$RUNDIR" -maxdepth 1 -name '*.log' ! -name verify.log | sort)
 # workflow skill reads as "stop, and do not spend a fix attempt".
 CAUSE_ID=""
 
+if [[ $FAILED -eq 1 && -z "$CAUSE_ID" ]] \
+   && grep -qE '^CAUSE: DOCKER_UNAVAILABLE' "$LOG" 2>/dev/null \
+   ; then
+  CAUSE_ID="DOCKER_UNAVAILABLE"
+fi
+
+if [[ $FAILED -eq 1 && -z "$CAUSE_ID" ]] \
+   && grep -qE '^CAUSE: OOM' "$LOG" 2>/dev/null \
+   ; then
+  CAUSE_ID="OOM"
+fi
+
+if [[ $FAILED -eq 1 && -z "$CAUSE_ID" ]] \
+   && grep -qE '^CAUSE: IMAGE_BUILD_FAILED' "$LOG" 2>/dev/null \
+   ; then
+  CAUSE_ID="IMAGE_BUILD_FAILED"
+fi
+
 # =====================================================
 # VERDICT — always last on stdout
 # =====================================================
@@ -285,6 +306,22 @@ if [[ -n "$WARNINGS" ]]; then
   printf '%s\n' "$WARNINGS" | while IFS= read -r w; do
     [[ -n "$w" ]] && echo "WARN: $w"
   done
+fi
+
+if [[ "$CAUSE_ID" == "DOCKER_UNAVAILABLE" ]]; then
+  echo "CAUSE: DOCKER_UNAVAILABLE"
+  echo "HINT: Docker is not running. Start Docker Desktop or the daemon, then rerun. Builds never fall back to the host."
+fi
+
+if [[ "$CAUSE_ID" == "OOM" ]]; then
+  echo "CAUSE: OOM"
+  echo "HINT: A build container was killed at its memory limit. Raise DOCKER_BUILD_MEMORY (default 6g), and the Docker VM if it is smaller."
+  echo "HINT: Not a code problem: do not change code to make a build fit."
+fi
+
+if [[ "$CAUSE_ID" == "IMAGE_BUILD_FAILED" ]]; then
+  echo "CAUSE: IMAGE_BUILD_FAILED"
+  echo "HINT: The toolchain image could not be built or pulled (network, registry, disk). See the docker-env skill; not a code problem."
 fi
 
 if [[ $FAILED -eq 0 ]]; then

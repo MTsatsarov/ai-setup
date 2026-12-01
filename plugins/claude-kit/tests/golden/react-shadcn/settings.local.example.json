@@ -26,7 +26,8 @@
       "Bash(gh pr checks:*)",
       "Bash(gh api user:*)",
       "Bash(jq:*)",
-      "Bash(.claude/scripts/qa-env.sh:*)"
+      "Bash(.claude/scripts/qa-env.sh:*)",
+      "Bash(.claude/scripts/docker-build.sh:*)"
     ]
   }
 }

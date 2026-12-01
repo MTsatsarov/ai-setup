@@ -10,6 +10,7 @@
   "vars": {
     "name": "Angular",
     "version": "21", "cli_version": "21.2.31",
+    "docker_image": "node:24.19.0-bookworm-slim", "docker_toolchain": "node",
     "app_dir": "angular",
     "src_dir": "angular/src",
     "component_dir": "angular/src/app",
@@ -86,7 +87,8 @@
           "full",
           "integration"
         ],
-        "run": "npm --prefix angular run lint"
+        "run": "npm --prefix angular run lint",
+        "docker": true
       },
       {
         "order": 21,
@@ -96,7 +98,8 @@
           "full",
           "integration"
         ],
-        "run": "npm --prefix angular run build"
+        "run": "npm --prefix angular run build",
+        "docker": true
       },
       {
         "order": 50,

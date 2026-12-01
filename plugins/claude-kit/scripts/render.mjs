@@ -279,6 +279,8 @@ export function buildPayload(plan) {
     'Bash(jq:*)',
   ];
   if (plan.vars.frontend.enabled) allow.push('Bash(.claude/scripts/qa-env.sh:*)');
+  // Safe to grant: it accepts a verify step NAME from a rendered table, never a command.
+  if (plan.vars.docker.enabled) allow.push('Bash(.claude/scripts/docker-build.sh:*)');
 
   put(
     'settings.local.example.json',

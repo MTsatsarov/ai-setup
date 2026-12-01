@@ -42,6 +42,7 @@
 
 **Workflow**
 - `create-task`
+- `docker-env`
 - `implement-plan`
 - `list-skills`
 - `manual-qa`

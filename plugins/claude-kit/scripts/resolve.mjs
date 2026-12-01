@@ -146,6 +146,10 @@ export function resolvePlan(answersDoc) {
       // Opt-in A/B harness for skill changes (.claude/evals/). Strictly boolean
       // for the same reason as block_comments.
       evals: project.evals === true,
+      // Opt-in, strictly boolean for the same reason: builds and lint run in a
+      // memory-limited container, one at a time machine-wide, so parallel
+      // /ship and /verify-change runs stop pushing the host into swap.
+      docker_builds: project.docker_builds === true,
     },
   };
   for (const frag of selected) {
@@ -555,6 +559,80 @@ export function resolvePlan(answersDoc) {
    * `bash -c '<run>'` and a fragment command legitimately contains quotes.
    */
   const shq = (cmd) => String(cmd).replace(/'/g, `'\\''`);
+
+  /* Docker builds (opt-in, project.docker_builds).
+   *
+   * A step marked `docker: true` runs through scripts/docker-build.sh in its
+   * area's toolchain image instead of `bash -c` on the host. The wrapper takes
+   * a STEP NAME, never a command: its table is rendered from these steps, so a
+   * container with the repo mounted read-write can only ever run a command a
+   * fragment declared. Tests are never containerised — they stay on the host.
+   */
+  const toolchainNs = { backend: vars.backend, frontend: vars.frontend };
+  const dockerSteps = [];
+  for (const s of verifySteps) {
+    s.in_docker = false;
+    if (!vars.project.docker_builds || !s.docker) continue;
+    const ns = toolchainNs[s.area];
+    if (!ns) {
+      fail(`${s.from}: verify step "${s.name}" sets docker, but only backend and frontend steps build in Docker (area "${s.area}")`);
+    }
+    if (!ns.docker_image || !['node', 'dotnet'].includes(ns.docker_toolchain)) {
+      fail(`${s.from}: verify step "${s.name}" runs in Docker, but the ${s.area} framework declares no docker_image and docker_toolchain (node | dotnet)`);
+    }
+    s.in_docker = true;
+    dockerSteps.push({
+      name: s.name,
+      run_sh: shq(s.run),
+      area: s.area,
+      image: ns.docker_image,
+      toolchain: ns.docker_toolchain,
+      app_dir: ns.app_dir || '.',
+    });
+  }
+  if (dockerSteps.length) {
+    // A host step whose input moved into the container says how to run
+    // without it. The .NET test step is the case: `dotnet test --no-build` on
+    // the host would read the container's restore output (its NuGet paths do
+    // not exist here), not import the test SDK, skip every test and PASS.
+    for (const s of verifySteps) {
+      if (s.docker_host_run && !s.in_docker) s.run = s.docker_host_run;
+    }
+    // First, so they win: with Docker down every containerised step fails, and
+    // a stack-specific cause matching that noise would send an agent to "fix"
+    // code that is fine.
+    verifyCauses.unshift(
+      {
+        id: 'DOCKER_UNAVAILABLE',
+        patterns: ['^CAUSE: DOCKER_UNAVAILABLE'],
+        hints: ['Docker is not running. Start Docker Desktop or the daemon, then rerun. Builds never fall back to the host.'],
+        from: 'base',
+      },
+      {
+        id: 'OOM',
+        patterns: ['^CAUSE: OOM'],
+        hints: [
+          'A build container was killed at its memory limit. Raise DOCKER_BUILD_MEMORY (default 6g), and the Docker VM if it is smaller.',
+          'Not a code problem: do not change code to make a build fit.',
+        ],
+        from: 'base',
+      },
+      {
+        id: 'IMAGE_BUILD_FAILED',
+        patterns: ['^CAUSE: IMAGE_BUILD_FAILED'],
+        hints: ['The toolchain image could not be built or pulled (network, registry, disk). See the docker-env skill; not a code problem.'],
+        from: 'base',
+      },
+    );
+  }
+  vars.docker = {
+    enabled: dockerSteps.length > 0,
+    steps: dockerSteps,
+    has_dotnet: dockerSteps.some((d) => d.toolchain === 'dotnet'),
+    has_node: dockerSteps.some((d) => d.toolchain === 'node'),
+    images: [...new Set(dockerSteps.map((d) => d.image))],
+  };
+
   const legAreas = [...new Set(verifySteps.map((s) => s.area).filter(Boolean))];
 
   vars.verify = {

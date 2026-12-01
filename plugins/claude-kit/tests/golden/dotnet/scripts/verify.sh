@@ -64,7 +64,6 @@ if [[ -z "$WORKDIR" ]]; then
     echo "❌ not inside a git repository and no workdir given" >&2; exit 2; }
 fi
 cd "$WORKDIR" || { echo "❌ cannot cd to $WORKDIR" >&2; exit 2; }
-
 RUNDIR=$(mktemp -d -t demo-crm-verify)
 LOG="$RUNDIR/verify.log"
 trap 'rm -rf "$RUNDIR"' EXIT
@@ -163,7 +162,7 @@ runs_at_tier() {  # runs_at_tier "<space-separated tiers>"
 # =====================================================
 
 leg_backend() {
-  runs_at_tier "quick tests full integration" && step 10 "backend-build" bash -c 'dotnet build DemoCRM.sln -v q --nologo'
+  runs_at_tier "quick tests full integration" && step 10 "backend-build" bash -c 'dotnet build DemoCRM.slnx -v q --nologo'
   :
 }
 
@@ -175,7 +174,7 @@ leg_frontend() {
 }
 
 leg_tests() {
-  runs_at_tier "tests full integration" && step 40 "backend-test" bash -c 'dotnet test DemoCRM.sln -v q --nologo --no-build'
+  runs_at_tier "tests full integration" && step 40 "backend-test" bash -c 'dotnet test DemoCRM.slnx -v q --nologo --no-build'
   :
 }
 
