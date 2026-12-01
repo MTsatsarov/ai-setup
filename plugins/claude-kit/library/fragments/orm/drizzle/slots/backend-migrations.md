@@ -37,8 +37,9 @@ Run from **`<% orm.migration_cwd %>`** (where `drizzle.config.ts` and `DATABASE_
 cd <% orm.migration_cwd %>
 <% orm.migration_cmd %>
 ```
-This diffs the TS schema against the last snapshot in `drizzle/meta/`, writes a timestamped
-`drizzle/<timestamp>_<name>.sql`, and updates the snapshot. It does **not** touch the database.
+This diffs the TS schema against the last snapshot in `drizzle/meta/`, writes the next numbered
+`drizzle/NNNN_<name>.sql` (`0000_init.sql`, `0001_…`) plus `meta/NNNN_snapshot.json`, and appends
+to `meta/_journal.json`. It does **not** touch the database.
 
 ### Apply pending migrations
 ```bash
@@ -70,7 +71,7 @@ migration history.
 - [ ] The TS project compiles (`tsc --noEmit`) before generating
 
 ## After Generating
-- [ ] Open the generated `drizzle/<timestamp>_<name>.sql` and review it
+- [ ] Open the generated `drizzle/NNNN_<name>.sql` and review it
 - [ ] Verify column types, nullability, and defaults match your intent
 - [ ] Verify foreign-key names and `ON DELETE` behavior
 - [ ] Commit the SQL file **and** the updated `drizzle/meta/` snapshot together with the schema change
@@ -81,6 +82,11 @@ migration history.
 ### Snapshot drift / out-of-order migrations
 The `drizzle/meta/_journal.json` + snapshots track history. If a teammate's migration isn't
 applied locally, run `npx drizzle-kit migrate` to catch up before generating — never hand-merge SQL.
+
+If a teammate's migration landed on `<% project.base_branch %>` **after** you generated yours, both
+of you wrote the same `NNNN` and your journal `when` is older — the migrator silently skips a
+migration whose `when` is not later than the last one a database applied. Never hand-resolve the
+journal or a snapshot: run `/regenerate-migration`.
 
 ### Empty migration (no changes detected)
 - The schema change wasn't saved, or the table isn't re-exported from `schema/index.ts`

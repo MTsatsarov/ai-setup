@@ -13,9 +13,15 @@
     "has_tracker": "yes",
     "state_fields": "jira",
     "mcp_get": "mcp__jira__jira_get",
-    "title_prefix": "[<KEY>] "
+    "title_prefix": "[<KEY>] ",
+    "trace_text_re": "(\\[|browse/|(Closes|Fixes|Resolves|Refs|Part of)[: ]+)[A-Z][A-Z0-9]+-[0-9]+",
+    "ticket_url": ""
+  },
+  "contributes": {
+    "trace-ticket#ticket": "sections/trace-ticket.md"
   },
   "provides": {
-    "create-task": "slots/create-task.md"
+    "create-task": "slots/create-task.md",
+    "task-question": "slots/task-question.md"
   }
 }

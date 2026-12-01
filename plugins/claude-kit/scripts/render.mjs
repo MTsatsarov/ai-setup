@@ -259,6 +259,7 @@ export function buildPayload(plan) {
     'Bash(.claude/hooks/test-notify.sh)',
     ...(v.code_rules.enabled ? ['Bash(.claude/hooks/test-code-rules.sh)'] : []),
     'Bash(.claude/scripts/list-skills.sh:*)',
+    'Bash(.claude/scripts/trace-ticket.sh:*)',
     'Bash(git status:*)',
     'Bash(git diff:*)',
     'Bash(git log:*)',

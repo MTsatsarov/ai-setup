@@ -89,6 +89,13 @@
       "composite": false,
       "$comment": "Owned by the UI kit rather than the framework: how you obtain a button is a property of shadcn or PrimeNG, not of Next.js or Angular. ui-kit/none provides nothing, so a project without a kit simply has no such skill."
     },
+    "regenerate-migration": {
+      "owner_axis": "orm",
+      "group": "Workflow",
+      "agent": null,
+      "composite": false,
+      "$comment": "Owned by the ORM, because what a migration collision looks like and how to undo it is a property of the migration tool: EF Core shares one model snapshot across timestamped migrations, drizzle-kit numbers migrations by index and orders them by a journal. Workflow group with agent null, like create-task: it is a user-invoked command that drives git, a worktree and a merge — preloading it into backend-developer would offer the implementer a skill whose whole job is branch surgery."
+    },
     "backend-tests": {
       "owner_axis": "backend-framework",
       "group": "Backend",
@@ -217,6 +224,24 @@
       "composite": false,
       "$comment": "Owned by the tracker axis, so tracker/none simply provides no body and a project without a tracker has no such skill — the ui-kit/none precedent. With the task described on the command line there is nothing to create."
     },
+    "task-question": {
+      "owner_axis": "tracker",
+      "group": "Workflow",
+      "agent": null,
+      "composite": false,
+      "$comment": "Owned by the tracker axis, like create-task: each tracker supplies its own read/post calls and voice-learning query, and tracker/none provides nothing, so a project without a tracker has no such skill."
+    },
+    "trace-ticket": {
+      "owner": "base",
+      "body": "base/skills/trace-ticket/SKILL.md.tmpl",
+      "group": "Workflow",
+      "agent": null,
+      "composite": true,
+      "$comment": "The line -> commit -> PR walk is the same everywhere, so it is base-owned and emitted even without a tracker (the PR is then the whole record). The tracker contributes how to read a task, how to widen a thin record and the report shape at #ticket — every tracker option must contribute it, including none.",
+      "contributor_order": [
+        "tracker"
+      ]
+    },
     "list-skills": {
       "owner": "base",
       "body": "base/skills/list-skills/SKILL.md.tmpl",
@@ -311,6 +336,10 @@
     "list-skills.sh": {
       "body": "base/scripts/list-skills.sh.tmpl",
       "$comment": "Reads SKILL.md frontmatter at run time, so the inventory it prints cannot drift the way the rosters in README.md and CLAUDE.md can."
+    },
+    "trace-ticket.sh": {
+      "body": "base/scripts/trace-ticket.sh.tmpl",
+      "$comment": "The /trace-ticket walk. Reads the tracker fragment's id_pattern (the same ERE pr.sh validates ids with) and trace_text_re, so a task id is only ever matched where a convention put it."
     },
     "statusline.sh": {
       "body": "base/scripts/statusline.sh.tmpl"
