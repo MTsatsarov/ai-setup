@@ -41,7 +41,7 @@ for fixture in tests/fixtures/*.answers.json; do
   golden="tests/golden/$name"
   if [ ! -d "$golden" ]; then
     fail "$name — no golden tree; run tests/update-golden.sh"
-  elif diff -ru "$golden" "$out/payload"; then
+  elif diff -ru -x .claude-kit-manifest.json "$golden" "$out/payload"; then
     pass "$name"
   else
     fail "$name — output differs from golden (above)"
@@ -138,6 +138,37 @@ for fixture in tests/fixtures/*.answers.json; do
   fi
   rm -rf "$HOOKSB"
 done
+
+# --- 4b. updating an installed setup never loses a local edit ----------------
+# Render one version, simulate a user (a local edit, a hand-added file, a
+# settings.local.json), then update to a version that adds, changes and drops
+# files. Every class of file must land where planUpdate says it does.
+step "update an installed setup"
+UB=$(mktemp -d)
+node scripts/resolve.mjs --answers tests/fixtures/react-shadcn.answers.json --out "$UB/v1.json" --quiet
+# v2 differs: a code-comment opt-in adds rules, and a tracker change drops the
+# create-task skill while changing every file that names the tracker.
+jq '.project.block_comments = true | .answers.tracker = "none"' tests/fixtures/react-shadcn.answers.json > "$UB/v2.answers.json"
+node scripts/resolve.mjs --answers "$UB/v2.answers.json" --out "$UB/v2.json" --quiet
+mkdir -p "$UB/repo"
+node scripts/render.mjs --plan "$UB/v1.json" --out "$UB/repo/.claude" >/dev/null
+echo '{"permissions":{"allow":["Bash(make:*)"]}}' > "$UB/repo/.claude/settings.local.json"
+mkdir -p "$UB/repo/.claude/knowledge" && echo "a fact" > "$UB/repo/.claude/knowledge/x.md"
+printf '\nLocal rule: always use the money helper.\n' >> "$UB/repo/.claude/agents/backend-developer.md"
+printf '\nmine\n' >> "$UB/repo/.claude/skills/create-task/SKILL.md"
+( cd "$UB/repo" && node "$OLDPWD/scripts/render.mjs" --plan "$UB/v2.json" --out .claude --update >"$UB/update.log" 2>&1 ); RC=$?
+ucheck() { if eval "$2"; then pass "$1"; else fail "$1"; cat "$UB/update.log"; fi; }
+ucheck "exit 3 when a local edit conflicts" '[ $RC -eq 3 ]'
+ucheck "settings.local.json untouched" 'grep -q make "$UB/repo/.claude/settings.local.json"'
+ucheck "hand-added knowledge note untouched" '[ -f "$UB/repo/.claude/knowledge/x.md" ]'
+ucheck "local edit kept" 'grep -q "money helper" "$UB/repo/.claude/agents/backend-developer.md"'
+ucheck "its new version staged beside the project" '[ -f "$UB/repo/.claude-kit/update/agents/backend-developer.md" ]'
+ucheck "edited file that is no longer generated is kept" '[ -f "$UB/repo/.claude/skills/create-task/SKILL.md" ]'
+ucheck "untouched file updated to v2" 'grep -q "comment" "$UB/repo/.claude/hooks/code-rules.sh"'
+# --clean keeps whatever the kit did not write.
+node scripts/render.mjs --plan "$UB/v1.json" --out "$UB/repo/.claude" --clean >/dev/null
+ucheck "--clean keeps settings.local.json" '[ -f "$UB/repo/.claude/settings.local.json" ]'
+rm -rf "$UB"
 
 # --- 5. the scripts must work from a symlinked install path -------------------
 # import.meta.url resolves symlinks, process.argv[1] does not. A naive main-module

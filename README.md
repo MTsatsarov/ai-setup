@@ -28,6 +28,7 @@ skill list appears in exactly one place — the resolved plan — so it cannot d
 |---|---|
 | `/claude-kit:new-project [name]` | New repo — interview, then generate `.claude/` |
 | `/claude-kit:add-setup [--force]` | Existing repo — detect the stack, confirm, generate |
+| `/claude-kit:update-setup [--dry-run]` | Generated repo — move to the current kit version, keeping every local edit |
 | `/claude-kit:doctor [--library\|--project]` | Validate the library, or check a repo for drift |
 
 ## How it works
@@ -187,7 +188,7 @@ Deferred: mobile axes, and device/emulator QA.
 .claude-plugin/marketplace.json
 plugins/claude-kit/
   .claude-plugin/plugin.json
-  skills/{new-project,add-setup,doctor}/SKILL.md   the plugin's own commands
+  skills/{new-project,add-setup,update-setup,doctor}/SKILL.md   the plugin's own commands
   scripts/{resolve,render,validate-library}.mjs    resolve owns every rule
   scripts/scaffold.mjs                             runs the app CLIs + convention files
   scripts/lib/{erb,library}.mjs

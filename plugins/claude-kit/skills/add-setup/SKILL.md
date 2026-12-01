@@ -32,7 +32,10 @@ report what is there. Overwriting someone's hand-written setup without asking is
 not recoverable for them.
 
 If `.claude-kit/answers.json` already exists, this repo was generated before — read it,
-show the recorded answers, and offer to reuse them as the starting point.
+show the recorded answers, and offer to reuse them as the starting point. If
+`.claude/.claude-kit-manifest.json` exists too, the right command is almost always
+`/claude-kit:update-setup`: it keeps local edits, which a fresh render overwrites.
+Say so and offer it before continuing here.
 
 ## Phase 1 — Detect
 
@@ -141,7 +144,10 @@ Offer to open follow-up work for the gaps.
 
 ## Rules
 
-- `--force` overwrites `.claude/` only. A sibling `settings.local.json` is never in scope.
+- `--force` overwrites `.claude/` only. `--clean` removes only files a previous render
+  listed in `.claude/.claude-kit-manifest.json`, so `settings.local.json`, knowledge notes
+  and anything else added by hand survive it. Generated files edited locally do **not**
+  — that is what `/claude-kit:update-setup` is for.
 - Never modify application code from this command.
 - **Never run `scaffold.mjs` here.** Scaffolding creates and overwrites application code,
   which is `new-project`'s job and only ever correct in an empty directory. This command
