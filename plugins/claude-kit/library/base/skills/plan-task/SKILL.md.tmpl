@@ -35,6 +35,13 @@ and a loop that silently loses its attempt counters between stages.
 Read the <% tracker.name %> task over MCP. Quote its acceptance criteria into
 the plan rather than paraphrasing them — a paraphrase is where a requirement
 quietly changes.
+<% if tracker.attachments_via_browser %>
+**Attachments are part of the task.** Every attachment and every image embedded
+in the description or a comment is read per
+`.claude/skills/shared/jira-attachments.md` — always, without being asked — and
+transcribed into the plan's `## Attachments` section. The implementing agents
+never see the images; the plan is their only copy.
+<% end %>
 
 Then fingerprint it for drift detection, per
 `.claude/skills/shared/tracker-drift-check.md` §1. Skipping this means later
@@ -70,7 +77,8 @@ Write `<% project.plans_dir %>/<ID>.md`:
 
 ## Task Summary
 ## Acceptance Criteria
-## Technical Analysis
+<% if tracker.attachments_via_browser %>## Attachments        (one entry per file, transcribed — see jira-attachments.md §3)
+<% end %>## Technical Analysis
 <affected areas, existing code to reuse, dependencies and risks>
 
 <% each areas %>## <% .label %> Tasks

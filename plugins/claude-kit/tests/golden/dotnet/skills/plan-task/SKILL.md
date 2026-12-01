@@ -34,6 +34,13 @@ Read the Jira task over MCP. Quote its acceptance criteria into
 the plan rather than paraphrasing them — a paraphrase is where a requirement
 quietly changes.
 
+**Attachments are part of the task.** Every attachment and every image embedded
+in the description or a comment is read per
+`.claude/skills/shared/jira-attachments.md` — always, without being asked — and
+transcribed into the plan's `## Attachments` section. The implementing agents
+never see the images; the plan is their only copy.
+
+
 Then fingerprint it for drift detection, per
 `.claude/skills/shared/tracker-drift-check.md` §1. Skipping this means later
 stages cannot tell whether the requirements moved underneath them.
@@ -57,6 +64,7 @@ Write `docs/plans/<ID>.md`:
 
 ## Task Summary
 ## Acceptance Criteria
+## Attachments        (one entry per file, transcribed — see jira-attachments.md §3)
 ## Technical Analysis
 <affected areas, existing code to reuse, dependencies and risks>
 

@@ -15,7 +15,8 @@
     "mcp_get": "mcp__jira__jira_get",
     "title_prefix": "[<KEY>] ",
     "trace_text_re": "(\\[|browse/|(Closes|Fixes|Resolves|Refs|Part of)[: ]+)[A-Z][A-Z0-9]+-[0-9]+",
-    "ticket_url": ""
+    "ticket_url": "",
+    "attachments_via_browser": "yes"
   },
   "contributes": {
     "trace-ticket#ticket": "sections/trace-ticket.md"

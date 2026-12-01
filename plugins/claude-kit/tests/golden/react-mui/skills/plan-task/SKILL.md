@@ -34,6 +34,7 @@ Read the ClickUp task over MCP. Quote its acceptance criteria into
 the plan rather than paraphrasing them — a paraphrase is where a requirement
 quietly changes.
 
+
 Then fingerprint it for drift detection, per
 `.claude/skills/shared/tracker-drift-check.md` §1. Skipping this means later
 stages cannot tell whether the requirements moved underneath them.
