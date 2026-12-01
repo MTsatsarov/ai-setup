@@ -104,6 +104,8 @@ if [[ -f "$RUNDIR/causes" ]]; then
     esac
   done <"$RUNDIR/causes"
 fi
+# The one URL qa-web may drive. Loopback only: the agent refuses anything else.
+echo "ORIGIN: ${QA_ORIGIN:-http://localhost:$FRONTEND_PORT}"
 if [[ $BLOCKED -eq 0 ]]; then
   echo "VERDICT: READY"
 else

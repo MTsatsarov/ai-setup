@@ -116,6 +116,9 @@ export function resolvePlan(answersDoc) {
       pascal: project.pascal ?? pascal(project.name),
       description: project.description ?? `${project.name} project`,
       notification_title: project.notification_title ?? project.name,
+      // notify.sh assigns the title inside single quotes; escape it once here
+      // rather than trusting a hand-edited answers file to contain no quote.
+      notification_title_sh: String(project.notification_title ?? project.name).replace(/'/g, `'\\''`),
       repo: project.repo ?? '',
       // Only ever interpolated into documentation — pr.sh and /ship read the
       // real login from `gh api user` at runtime. Left empty it renders a

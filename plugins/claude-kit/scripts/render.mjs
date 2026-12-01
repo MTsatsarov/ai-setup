@@ -114,7 +114,7 @@ export function buildPayload(plan) {
   // Base hooks take no fragment rules — they are the same guard in every
   // project, parameterised only by paths — so they are emitted unconditionally
   // rather than through the rule loop above.
-  for (const name of ['post-compact-reminder', 'protect-plan-artifacts', 'test-protect-plan-artifacts']) {
+  for (const name of ['post-compact-reminder', 'protect-plan-artifacts', 'test-protect-plan-artifacts', 'notify', 'test-notify']) {
     const tpl = `base/hooks/${name}.sh.tmpl`;
     put(`hooks/${name}.sh`, render(readBase(tpl), v, tpl), 0o755);
     activeHooks.push(name);
@@ -160,15 +160,14 @@ export function buildPayload(plan) {
   }
   settings.hooks = {};
   if (pre.length) settings.hooks.PreToolUse = pre;
+  // A script rather than an inline osascript: one hook for macOS, Windows
+  // (WSL / Git Bash) and Linux, and the title and message reach each notifier
+  // as data instead of being spliced into code. The timeout means a stuck
+  // notifier can never hold a session up.
   settings.hooks.Notification = [
     {
       matcher: '',
-      hooks: [
-        {
-          type: 'command',
-          command: `osascript -e 'display notification "Claude Code needs your attention" with title "${plan.project.notification_title}"'`,
-        },
-      ],
+      hooks: [{ type: 'command', command: '.claude/hooks/notify.sh', timeout: 10 }],
     },
   ];
   // Zero-token progress: which task, which stage, how many attempts in. The
@@ -197,6 +196,7 @@ export function buildPayload(plan) {
     'Bash(.claude/scripts/pr.sh:*)',
     'Bash(.claude/scripts/statusline.sh)',
     'Bash(.claude/hooks/test-protect-plan-artifacts.sh)',
+    'Bash(.claude/hooks/test-notify.sh)',
     ...(v.code_rules.enabled ? ['Bash(.claude/hooks/test-code-rules.sh)'] : []),
     'Bash(.claude/scripts/list-skills.sh:*)',
     'Bash(git status:*)',

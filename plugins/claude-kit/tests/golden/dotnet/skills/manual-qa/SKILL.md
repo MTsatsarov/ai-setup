@@ -35,7 +35,14 @@ Do not improvise around a blocked environment; a QA pass against a half-started
 stack produces findings that are all about the stack.
 
 `VERDICT: READY` → carry any `WARN:` lines into the agent prompt, so a known
-quirk is not reported as a discovery.
+quirk is not reported as a discovery, and keep the `ORIGIN:` line — it is the
+only URL the agent may drive.
+
+**Establish the auth context.** Ask the user who the browser is signed in as
+(and which tenant/account, if the app has them), and whether that identity can
+run every case. The agent never logs in or switches identity; if a case needs a
+different identity, plan it as a separate dispatch and ask the user to switch
+between dispatches.
 
 ## Step 3 — Build the test plan
 
@@ -44,9 +51,12 @@ Ask any batched expectation questions now.
 
 ## Step 4 — Dispatch
 
-Hand the plan to the `qa-web` agent. It is a subagent for context cost: a single
-accessibility-tree read can return tens of thousands of characters, and that
-belongs in its context, not this one.
+Hand the `qa-web` agent the plan, the `ORIGIN:`, and the auth context. It is a
+subagent for context cost: a single accessibility-tree read can return tens of
+thousands of characters, and that belongs in its context, not this one.
+
+Number cases globally (`Case 3/7` means the same thing in every dispatch). One
+dispatch per auth context; never ask the agent to switch identity mid-run.
 
 ## Step 5 — Report
 
