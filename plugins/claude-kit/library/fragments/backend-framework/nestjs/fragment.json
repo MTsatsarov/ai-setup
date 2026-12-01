@@ -93,6 +93,11 @@
         "phase": "pre"
       },
       {
+        "from": "conventions/files/gitignore",
+        "to": ".gitignore",
+        "phase": "pre"
+      },
+      {
         "from": "conventions/files/main.ts",
         "to": "apps/api/src/main.ts"
       },

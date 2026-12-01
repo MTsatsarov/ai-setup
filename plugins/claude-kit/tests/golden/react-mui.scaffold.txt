@@ -1,7 +1,8 @@
 Would scaffold into /tmp/kit-golden
 
-Written first (5) — commands below depend on these:
+Written first (6) — commands below depend on these:
   package.json
+  .gitignore
   .claude-kit/scaffold/react-vite/vite.config.ts
   .claude-kit/scaffold/react-vite/tsconfig.json
   .claude-kit/scaffold/react-vite/tsconfig.app.json

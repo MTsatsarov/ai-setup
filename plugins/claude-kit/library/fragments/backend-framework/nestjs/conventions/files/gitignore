@@ -1,0 +1,8 @@
+# The npm workspace root. Every app's packages are hoisted into the ROOT
+# node_modules, which no app-level .gitignore covers. No trailing slash, so the
+# node_modules symlink a /ship worktree links in is ignored as well.
+node_modules
+dist
+coverage
+.env
+*.log
