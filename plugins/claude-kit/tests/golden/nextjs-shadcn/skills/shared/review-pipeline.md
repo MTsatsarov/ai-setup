@@ -37,106 +37,93 @@ done with it. The main checkout is never touched — no branch switch, no stash.
 
 ## Dispatch — how a calling skill runs this pipeline
 
-**A calling skill never executes this pipeline inline.** It dispatches the
-`pr-reviewer` agent (Agent tool, `subagent_type: pr-reviewer`) with one of these
-briefs, verbatim — fill the placeholders, add nothing:
+**A calling skill never executes this pipeline inline.** It runs the review in
+four mechanical steps around one or more `pr-reviewer` agents (Agent tool,
+`subagent_type: pr-reviewer`). The reviewer must start from a clean context; the
+steps around its judgement are done by `.claude/scripts/review-plan.sh`, so they
+are the same on every run.
+
+**D1. Prepare.** From the main checkout:
+
+```bash
+.claude/scripts/review-plan.sh prepare <PR>                           # a PR, in a fresh review worktree
+.claude/scripts/review-plan.sh prepare <PR> --worktree <path>         # a PR worktree the caller has edited
+.claude/scripts/review-plan.sh prepare --working-tree <path>          # an uncommitted change, as it stands
+.claude/scripts/review-plan.sh prepare --working-tree <path> --base HEAD   # only what this run added
+```
+
+It checks the PR out in a detached worktree (or takes the caller's, uncommitted
+fixes included), sets up the LSP dependencies, lists every reviewable file and
+diff hunk, runs `review-lint.sh` over the added lines, and splits a large change
+into shards. It prints `DIR`, `WORKTREE` and `SHARDS`. `--base HEAD` is for a
+run that started from a clean tree: reviewing ten thousand lines to find the
+fifteen hundred this run produced is not more thorough, it is less.
+
+**D2. Dispatch** `SHARDS` agents **in one message**, so they run in parallel —
+one for a change under 30 files and 1500 changed lines, up to four above it. The
+brief, verbatim — fill the placeholders, add nothing:
 
 ```
-Review PR #<PR>. Main repo: <absolute main checkout path>.
-```
-
-```
-Review the working-tree change in <absolute path>. Main repo: <absolute main checkout path>.
-```
-
-For a re-review of a PR worktree the caller has since edited, append one line:
-
-```
-reuse-worktree <absolute worktree path>
+Review the change prepared in <DIR>. Main repo: <absolute main checkout path>.
+shard <k>/<SHARDS>
 ```
 
 Do **not** add the task id, the plan, the change's purpose, which skill is
 asking, that the change is the caller's own, what an earlier round fixed, or any
 instruction to focus on or skip something. Each of those changes the finding
 set, and the Completeness contract forbids that. Resolve the main checkout with
-`dirname "$(git rev-parse --path-format=absolute --git-common-dir)"`.
+`dirname "$(git rev-parse --path-format=absolute --git-common-dir)"`. Each agent
+writes `<DIR>/out-<k>.md` and returns one line.
 
-The agent returns the finding list in the format its definition
-(`.claude/agents/pr-reviewer.md`) fixes. The caller takes those findings as they
-are — it phrases and routes them, it never re-reviews, adds to or drops from
-them.
+**D3. Check coverage:** `.claude/scripts/review-plan.sh check <DIR>`. It proves
+every hunk has a coverage line and every lint row an answer, and that no
+`certain` lint row was rejected. On exit 3 it has written the gaps: dispatch
+**one** more agent with the same brief and `shard gaps` in place of the `shard`
+line, then run `check` again. Gaps left after that are not retried — they go
+into the merged list under `## Not covered`, and the calling skill shows them to
+the user as hunks no reviewer saw. Never present a review with gaps as complete.
+
+**D4. Merge:** `.claude/scripts/review-plan.sh merge <DIR>` writes
+`<DIR>/findings.md` — the agents' findings and the kept lint rows, numbered in
+file order, under a `## Change` header with `pr`, `title`, `headRefName`,
+`baseRefName` and `worktree`. Read that file: it is the finding list. The caller
+takes it as it is — it phrases and routes the findings, it never re-reviews,
+adds to or drops from them.
+
+**Cleanup** is the caller's, when it is done: `rm -rf <DIR>` always, and
+`git worktree remove --force <WORKTREE>` only for a worktree `prepare` created
+(plain `prepare <PR>`). Never remove a worktree you handed in.
 
 ## Step 0 — The code under review
 
-**Working-tree mode** — `$WORKTREE` is the path in the brief. Review it as it
-stands; create nothing.
-
-**PR mode** — check the PR out in its own detached worktree, so LSP can analyse
-the real code (the diff alone is not enough for Step 6) and the main checkout's
-branch, index and uncommitted work stay exactly as they are:
-
-```bash
-gh pr view $PR --json title,headRefName,baseRefName
-WORKTREE=~/repos/nextjs-shadcn-worktrees/pr-$PR
-git worktree remove --force "$WORKTREE" 2>/dev/null; git worktree prune   # a crashed run's leftover
-git fetch origin "pull/$PR/head:refs/pr-review/$PR" --force
-mkdir -p ~/repos/nextjs-shadcn-worktrees
-git worktree add --detach "$WORKTREE" "refs/pr-review/$PR"
-git update-ref -d "refs/pr-review/$PR"
-```
-
-Detached, so no local branch is created that could collide with one checked out
-elsewhere. A namespaced ref rather than `FETCH_HEAD`, so concurrent reviews do
-not race.
-
-**Round-2 reuse.** With `reuse-worktree <path>` in the brief, `$WORKTREE` is
-that path. If `git worktree list` shows it, **skip the remove / fetch / add
-block** and review the code as it now stands — the caller has just fixed things
-there. Still run `gh pr view` for the branch names.
-
-**The setup, in the worktree.** `.claude/` is not in git here (the setup is
-private), so a fresh worktree has none. Link the main checkout's (skip on
-round-2 reuse):
-
-```bash
-MAIN=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
-ln -sfn "$MAIN"/.claude "$WORKTREE"/.claude
-```
-
-**Dependencies, for LSP.** A fresh worktree has no `node_modules`. Link the main
-checkout's instead of installing (skip it on round-2 reuse — already done):
-
-```bash
-MAIN=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
-ln -sfn "$MAIN"/apps/api/node_modules "$WORKTREE"/apps/api/node_modules
-ln -sfn "$MAIN"/apps/web/node_modules "$WORKTREE"/apps/web/node_modules
-```
+`<DIR>` is the review dir in the brief. `$WORKTREE` is the `worktree` row of
+`<DIR>/meta.tsv` and `$BASE` its `base` row. The change is already checked out
+there with its dependencies set up — never remove, re-fetch or recreate it, and
+never write inside it. Run every command against `$WORKTREE`.
 
 ## Step 1 — Establish the change set
 
-Run everything below in `$WORKTREE`. `<base>` is `origin/<baseRefName>` in PR
-mode and `origin/main` in working-tree mode.
+**Your files** are the ones your shard names (`<DIR>/shard-<k>.files`, or
+`<DIR>/gaps.files` for `shard gaps`). Review only those, but against the whole
+worktree: grep, LSP and reuse searches range over everything. Read each one's
+diff from the worktree — it includes uncommitted changes, which `gh pr diff`
+would not:
 
 ```bash
-BASE=$(git -C "$WORKTREE" merge-base HEAD <base>)
-git -C "$WORKTREE" diff --name-only "$BASE"                              # tracked
-git -C "$WORKTREE" status --porcelain -uall | awk '$1=="??" {print $2}'  # untracked
-git -C "$WORKTREE" diff "$BASE"                                          # the actual diff
+git -C "$WORKTREE" diff "$BASE" -- <file>     # a tracked file
+cat "$WORKTREE/<file>"                         # an untracked file: all of it is new
 ```
 
-**`-uall` is load-bearing.** Without it `git status --porcelain` collapses a new
-directory into a single entry, and every file inside it — sources and tests
-alike — is silently absent from the review.
+**Your hunks** are the rows of `<DIR>/hunks.tsv` for your files, and **your lint
+rows** the rows of `<DIR>/lint.tsv` for your files (columns: id, certainty, path,
+line, rule, message, code). With `shard gaps`, only the hunks in `gaps.hunks`
+and the rows in `gaps.lint` are yours.
 
-**Untracked files are part of the change set** and are the easiest thing to lose.
-
-**When only part of the branch is under review** — a run that started from a
-clean tree, say — use `git diff HEAD` instead and say so in the report.
-Reviewing ten thousand lines to find the fifteen hundred this run produced is
-not more thorough, it is less: the finding set drowns.
-
-Exclude from review: generated output, lockfiles, build artifacts, and
-`docs/plans/**` / `docs/qa/**`.
+`prepare` has already left out generated and vendored output, lockfiles, the
+generated `.claude/` setup, and `docs/plans/**` /
+`docs/qa/**`. Never read anything under the last two — not the
+plan, not a fix plan, not a QA report: they carry the developers' reasoning, and
+a review that knows why each line was written finds less.
 
 ## Step 2 — Classify changed files by area
 
@@ -173,6 +160,28 @@ Beyond the skills, these are always in scope:
   exact existing thing** — a finding that says "this probably exists somewhere"
   cannot be acted on.
 - **Scope.** Changes unrelated to the stated task, and debug leftovers.
+
+**Lint rows — answer every one.** `review-lint.sh` has already swept your added
+lines for the rules a regex decides, and `lint.tsv` holds every hit. Do not
+report these as findings — answer each row under `## Lint` in your output, and
+the merge turns every kept row into a finding. A `certain` row is `kept`, or
+`covered:` by an existing PR comment that makes the same point; it is never
+rejected. A `candidate` row is the spot the regex found for a rule it cannot
+decide alone — keep it when the rule is broken there, reject it with the reason
+when it is not. The rules the script sweeps:
+
+- certain, from `.claude/hooks/code-rules.sh`: `backend-ts-suppress` `backend-any` `backend-as-unknown-as` `backend-focused-test` `frontend-ts-suppress` `frontend-any` `frontend-as-unknown-as` `frontend-focused-test` `ui-raw-button`
+- review-only: `backend-console` (certain) `frontend-console` (certain) `frontend-relative-import` (candidate)
+
+A violation of one of these rules that the regex missed — a different spelling,
+a line it cannot match — is still yours to report as a finding. A line already
+in `lint.tsv` for the same rule is not: answer the row.
+
+**Coverage — one line per hunk.** Write each hunk's coverage line under
+`## Coverage` once you have reviewed it — `clean`, or the findings on it.
+`review-plan.sh check` compares the lines with `hunks.tsv`, and any hunk without
+one is sent to another agent as unreviewed. The line is a claim that the hunk
+was read; never write one for a hunk you did not read.
 
 ## Step 5 — Cross-cutting concerns
 

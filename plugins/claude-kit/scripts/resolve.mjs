@@ -401,6 +401,49 @@ export function resolvePlan(answersDoc) {
     has_comments: codeRules.some((r) => r.is_comment),
   };
 
+  /* 7-'. Review rules — the review-time half. ------------------------------
+   *
+   * scripts/review-lint.sh sweeps the lines a change adds with every code rule
+   * (as `certain` — a human PR never ran the hook) plus these. A review rule
+   * never blocks an edit: it is a finding, or for a `candidate` a spot the
+   * reviewer must keep or reject with a reason. Same id space as code_rules,
+   * so a lint row's rule id names exactly one rule.
+   */
+  const reviewRules = [];
+  for (const frag of selected) {
+    for (const r of frag.review_rules ?? []) {
+      for (const k of ['id', 'include', 'pattern', 'message', 'sample', 'bad', 'good']) {
+        if (r[k] === undefined || (Array.isArray(r[k]) && !r[k].length)) {
+          fail(`${frag.id}: review rule "${r.id ?? '?'}" is missing "${k}"`);
+        }
+      }
+      for (const [k, v] of Object.entries(r)) {
+        if ([v].flat().some((s) => typeof s === 'string' && /[\t\n]/.test(s))) {
+          fail(`${frag.id}: review rule "${r.id}" field "${k}" contains a tab or newline`);
+        }
+      }
+      if (ruleIds.has(r.id)) {
+        fail(`rule id "${r.id}" is declared by both ${ruleIds.get(r.id)} and ${frag.id}`);
+      }
+      ruleIds.set(r.id, frag.id);
+      const q = (s) => String(s).replace(/'/g, `'\\''`);
+      reviewRules.push({
+        id: r.id,
+        certainty: r.certainty ?? 'candidate',
+        include_sh: q(r.include.join(' ')),
+        exclude_sh: q((r.exclude ?? []).join(' ')),
+        pattern_sh: q(r.pattern),
+        unless_sh: q(r.unless ?? ''),
+        message_sh: q(r.message),
+        sample_sh: q(r.sample),
+        bad_sh: q(r.bad),
+        good_sh: q(r.good),
+        from: frag.id,
+      });
+    }
+  }
+  vars.review_rules = { all: reviewRules, enabled: reviewRules.length > 0 };
+
   const enabledPlugins = [
     ...new Set(selected.flatMap((f) => f.settings?.enabledPlugins ?? [])),
   ].sort();

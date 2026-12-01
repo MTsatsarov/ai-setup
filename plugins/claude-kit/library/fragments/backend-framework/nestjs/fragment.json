@@ -218,5 +218,22 @@
       "bad": "const total = 1; // running total",
       "good": "const url = 'http://example.com/a';"
     }
+  ],
+  "review_rules": [
+    {
+      "id": "backend-console",
+      "certainty": "certain",
+      "include": [
+        "<% backend.src_dir %>/*.ts"
+      ],
+      "exclude": [
+        "<% backend.app_dir %>/*.spec.ts"
+      ],
+      "pattern": "(^|[^[:alnum:]_$.])console\\.(log|error|warn|info|debug|trace)[[:space:]]*\\(",
+      "message": "console output left in the API. Log through Nest's Logger (new Logger(FeatureService.name)), or remove it.",
+      "sample": "<% backend.src_dir %>/feature/feature.service.ts",
+      "bad": "console.log('loaded', items);",
+      "good": "logger.debug('loaded');"
+    }
   ]
 }

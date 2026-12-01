@@ -200,5 +200,46 @@
       "bad": "<!-- header -->",
       "good": "<h1>Header</h1>"
     }
+  ],
+  "review_rules": [
+    {
+      "id": "frontend-console",
+      "certainty": "certain",
+      "include": [
+        "<% frontend.src_dir %>/*.ts"
+      ],
+      "exclude": [
+        "<% frontend.app_dir %>/*.spec.ts"
+      ],
+      "pattern": "(^|[^[:alnum:]_$.])console\\.(log|error|warn|info|debug|trace)[[:space:]]*\\(",
+      "message": "console output left in the app. Remove it.",
+      "sample": "<% frontend.src_dir %>/app/feature/feature.service.ts",
+      "bad": "console.log('loaded', items);",
+      "good": "logger.debug('loaded');"
+    },
+    {
+      "id": "frontend-ng-control-flow",
+      "certainty": "certain",
+      "include": [
+        "<% frontend.src_dir %>/*.html"
+      ],
+      "pattern": "\\*ng(If|For|Switch)[[:space:]=]",
+      "message": "A structural directive. Use the built-in @if / @for / @switch control flow instead of *ngIf / *ngFor / *ngSwitch.",
+      "sample": "<% frontend.src_dir %>/app/feature/feature.component.html",
+      "bad": "<li *ngFor=\"let item of items\">{{ item.name }}</li>",
+      "good": "@for (item of items; track item.id) { <li>{{ item.name }}</li> }"
+    },
+    {
+      "id": "frontend-inline-style",
+      "certainty": "candidate",
+      "include": [
+        "<% frontend.src_dir %>/*.html"
+      ],
+      "pattern": "[[:space:]]style[[:space:]]*=[[:space:]]*[\"']",
+      "message": "Inline CSS in a template. Move it to the component's stylesheet, unless the value is genuinely one-off.",
+      "sample": "<% frontend.src_dir %>/app/feature/feature.component.html",
+      "bad": "<div style=\"color: red\">{{ error }}</div>",
+      "good": "<div class=\"error\">{{ error }}</div>"
+    }
   ]
 }

@@ -140,7 +140,9 @@ if ! git worktree list | grep -q "$WORKTREE"; then
   git fetch origin <% project.base_branch %>
   git worktree add "$WORKTREE" -b "$USER/<% if tracker.has_tracker %><ID>/<% end %>$SLUG" origin/<% project.base_branch %>
 fi
-<% each node_app_dirs %>ln -sfn "$MAIN"/<% . %>/node_modules "$WORKTREE"/<% . %>/node_modules
+<% if has_node_apps %>for d in . <% each node_app_dirs %><% . %> <% end %>; do   # '.': npm workspaces hoist to the root
+  [ -d "$MAIN/$d/node_modules" ] && ln -sfn "$MAIN/$d/node_modules" "$WORKTREE/$d/node_modules"
+done
 <% end %><% if project.private_setup %>ln -sfn "$MAIN"/.claude "$WORKTREE"/.claude   # not in git: the setup is private
 <% end %>"$MAIN"/.claude/scripts/plan-state.sh <ID> set worktree="$WORKTREE"
 ```

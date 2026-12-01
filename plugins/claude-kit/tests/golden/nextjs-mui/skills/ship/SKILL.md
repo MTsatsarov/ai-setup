@@ -139,8 +139,9 @@ if ! git worktree list | grep -q "$WORKTREE"; then
   git fetch origin main
   git worktree add "$WORKTREE" -b "$USER/<ID>/$SLUG" origin/main
 fi
-ln -sfn "$MAIN"/apps/api/node_modules "$WORKTREE"/apps/api/node_modules
-ln -sfn "$MAIN"/apps/web/node_modules "$WORKTREE"/apps/web/node_modules
+for d in . apps/api apps/web ; do   # '.': npm workspaces hoist to the root
+  [ -d "$MAIN/$d/node_modules" ] && ln -sfn "$MAIN/$d/node_modules" "$WORKTREE/$d/node_modules"
+done
 "$MAIN"/.claude/scripts/plan-state.sh <ID> set worktree="$WORKTREE"
 ```
 

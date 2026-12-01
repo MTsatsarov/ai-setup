@@ -16,7 +16,7 @@
 ### Agents
 - `backend-developer` — TypeScript backend only — NestJS modules/controllers/services, DTOs, guards. Never touches frontend code.
 - `backend-tester` — TypeScript backend tests only — Jest specs for the API. Writes tests for code it did not write, and never edits production code to make one pass.
-- `pr-reviewer` — Reviews one change — a PR or a working-tree diff — with the shared review pipeline, in a clean context, and returns the raw finding list. Never edits code, never posts to GitHub.
+- `pr-reviewer` — Reviews one shard of a change — a PR or a working-tree diff, prepared by review-plan.sh — with the shared review pipeline, in a clean context, and writes the raw finding list to the review dir. Never edits code, never posts to GitHub.
 
 ### Skills
 

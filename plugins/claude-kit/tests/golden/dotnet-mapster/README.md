@@ -118,6 +118,8 @@ furniture.
 | `pr.sh <id> <slug> <message>` | the single choke point for a remote branch and a PR; always a draft; refuses a tree `verify.sh` did not pass |
 | `verify-stamp.sh tree\|head\|record\|check` | the trees `verify.sh` passed, shared by every worktree — what makes invariant 3 a check |
 | `list-skills.sh [filter] [--full]` | the skill inventory `/list-skills` prints |
+| `review-plan.sh prepare\|check\|merge` | everything around the `pr-reviewer` agents: the worktree, hunks, lint rows and shards; proof every hunk was reviewed; one merged finding list |
+| `review-lint.sh <tree> <base> [files]` | every code rule and review rule over the lines a change adds, as `certain` / `candidate` rows — review-time only, never blocks an edit |
 | `statusline.sh` | one line, never blocks, always exits 0 |
 
 ### verify.sh tiers
@@ -141,7 +143,9 @@ furniture.
 
 `test-protect-plan-artifacts.sh` is the fixture for the first one, and
 `test-code-rules.sh` replays every code rule's bad and good example through the
-real hook. **Run it after any edit to its patterns.** A PreToolUse hook that errors exits 2, which the
+real hook; `scripts/test-review-lint.sh` replays every code and review rule
+through the reviewer's sweep, and `scripts/test-review-plan.sh` covers the review's
+sharding, coverage check and merge. **Run them after any edit to their patterns.** A PreToolUse hook that errors exits 2, which the
 harness reads as *blocked* — so a broken guard is indistinguishable from a
 working one until it blocks something you needed.
 

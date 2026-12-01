@@ -98,6 +98,8 @@ Each hook ships with a fixture. Run it after **any** edit to its patterns:
 ```bash
 .claude/hooks/test-protect-plan-artifacts.sh
 .claude/hooks/test-code-rules.sh
+.claude/scripts/test-review-lint.sh     # the review-time sweep of the same rules
+.claude/scripts/test-review-plan.sh     # sharding, coverage check, merge
 ```
 
 That fixture is not optional politeness. A PreToolUse hook that errors exits 2,

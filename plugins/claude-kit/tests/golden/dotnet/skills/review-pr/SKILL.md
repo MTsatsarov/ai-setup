@@ -11,15 +11,18 @@ code**. It reports.
 
 ## Step 1 — Get the findings
 
-Dispatch the `pr-reviewer` agent with the PR brief from the **Dispatch**
-section of `.claude/skills/shared/review-pipeline.md` — verbatim, nothing
-added. Do not review the PR yourself, and do not add, drop or soften any
-finding it returns: the agent's list *is* the finding set. Use its `repeat_of`
-field to collapse repeats and its `postable` field for findings outside the
-diff.
+Run the review exactly as the **Dispatch** section of
+`.claude/skills/shared/review-pipeline.md` says — `review-plan.sh prepare <PR>`,
+the `pr-reviewer` agents with the verbatim brief, the coverage check, the
+merge — and read `<DIR>/findings.md`. Do not review the PR yourself, and do not
+add, drop or soften any finding: the merged list *is* the finding set. Use its
+`repeat_of` field to collapse repeats and its `postable` field for findings
+outside the diff. Hunks under `## Not covered` were seen by no reviewer — say so
+in the report rather than presenting the review as complete.
 
-The agent leaves the review worktree in place and names it in its output;
-removing it is this skill's job, after posting or declining.
+The review worktree and its `<worktree>.review` dir stay in place (the path is
+in `findings.md`); removing both is this skill's job, after posting or
+declining.
 
 ## Step 2 — Phrase the findings
 
@@ -56,4 +59,9 @@ Post the approved comments as a single review. Request changes only when at
 least one finding is a correctness bug or a violated project rule; otherwise
 leave the review as comments.
 
-Then remove the review worktree.
+Then remove the review worktree and its review dir — after posting, or after
+**cancel**:
+
+```bash
+git worktree remove --force <worktree>; rm -rf <worktree>.review
+```

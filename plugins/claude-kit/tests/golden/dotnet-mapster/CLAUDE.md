@@ -19,7 +19,7 @@
 ### Agents
 - `backend-developer` — C# backend only — ASP.NET Core controllers, scoped services, EF Core entities and migrations, DTOs. Never touches frontend code.
 - `backend-tester` — C# backend tests only — xUnit test projects under tests/. Writes tests for code it did not write, and never edits production code to make one pass.
-- `pr-reviewer` — Reviews one change — a PR or a working-tree diff — with the shared review pipeline, in a clean context, and returns the raw finding list. Never edits code, never posts to GitHub.
+- `pr-reviewer` — Reviews one shard of a change — a PR or a working-tree diff, prepared by review-plan.sh — with the shared review pipeline, in a clean context, and writes the raw finding list to the review dir. Never edits code, never posts to GitHub.
 
 ### Skills
 

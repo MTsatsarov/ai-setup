@@ -24,7 +24,7 @@ set -uo pipefail
 
 PATHS='\.claude/|\.claude-kit/|CLAUDE\.md|SKILL\.md|\.journal\.md|(^|[^[:alnum:]_.-])(docs/plans|docs/qa)(/|[[:space:]]|$)'
 
-SCRIPTS='(^|[^[:alnum:]_.-])(code-rules|list-skills|notify|plan-state|post-compact-reminder|pr|protect-generated-files|protect-migrations|protect-plan-artifacts|qa-env|setup-leak-check|statusline|trace-ticket|verify|verify-stamp|test-[a-z-]+)\.sh'
+SCRIPTS='(^|[^[:alnum:]_.-])(code-rules|list-skills|notify|plan-state|post-compact-reminder|pr|protect-generated-files|protect-migrations|protect-plan-artifacts|qa-env|review-lint|review-plan|setup-leak-check|statusline|test-review-lint|test-review-plan|trace-ticket|verify|verify-stamp|test-[a-z-]+)\.sh'
 
 AGENTS='(^|[^[:alnum:]_-])(backend-developer|backend-tester|frontend-developer|pr-reviewer|qa-web)([^[:alnum:]_-]|$)'
 

@@ -119,7 +119,7 @@ for fixture in tests/fixtures/*.answers.json; do
   if node scripts/resolve.mjs --answers "$fixture" --out "$HOOKSB/plan.json" --quiet \
      && node scripts/render.mjs --plan "$HOOKSB/plan.json" --out "$HOOKSB/.claude" >/dev/null; then
     ( cd "$HOOKSB" && git init -q . && git commit -q --allow-empty -m init ) >/dev/null 2>&1
-    for t in "$HOOKSB"/.claude/hooks/test-*.sh; do
+    for t in "$HOOKSB"/.claude/hooks/test-*.sh "$HOOKSB"/.claude/scripts/test-*.sh; do
       OUT_HOOK=$( cd "$HOOKSB" && "$t" 2>&1 )
       if [ $? -eq 0 ]; then
         pass "$name — $(printf '%s' "$OUT_HOOK" | tail -1)"
