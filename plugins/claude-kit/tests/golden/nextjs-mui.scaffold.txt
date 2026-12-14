@@ -1,5 +1,9 @@
 Would scaffold into /tmp/kit-golden
 
+Requires:
+  node >= 20.11.0  (backend-framework/nestjs)
+  node >= 20.9.0  (frontend-framework/nextjs-app)
+
 Written first (2) — commands below depend on these:
   package.json
   .gitignore
@@ -10,7 +14,7 @@ Commands (9) — run in order, stopping at the first failure:
    2. npm install --workspaces --include-workspace-root
    3. npm install --workspace apps/api @nestjs/swagger@11.4.8 class-validator@0.15.1 class-transformer@0.5.1
    4. rm -f apps/api/src/app.controller.ts apps/api/src/app.service.ts apps/api/src/app.controller.spec.ts
-      note: the CLI's sample controller/service are replaced by the first real feature; the app.module.ts convention below drops the imports they left behind
+      note: the CLI's sample controller/service are replaced by the first real feature; the app.module.ts convention below drops the imports they left behind, and the shared DTO's spec below replaces the deleted sample spec so the zero-tests guard in verify.sh passes on a fresh project
    5. npm install --workspace apps/api drizzle-orm@0.45.4 pg@8.23.1
    6. npm install --workspace apps/api -D drizzle-kit@0.31.11 @types/pg@8.23.1
    7. mkdir -p apps
@@ -18,10 +22,11 @@ Commands (9) — run in order, stopping at the first failure:
    8. npx create-next-app@16.4.6 apps/web --ts --app --tailwind --eslint --src-dir --use-npm --disable-git --yes
    9. npm --prefix apps/web install @mui/material@9.6.0 @emotion/react@11.14.0 @emotion/styled@11.14.1 @mui/material-nextjs@9.6.0
 
-Convention files (11) — rendered from the library, then written:
+Convention files (12) — rendered from the library, then written:
   apps/api/src/main.ts
   apps/api/src/app.module.ts
   apps/api/src/common/dto/base-paginated-request.dto.ts
+  apps/api/src/common/dto/base-paginated-request.dto.spec.ts
   apps/api/drizzle.config.ts
   apps/api/tsconfig.build.json
   apps/api/src/db/schema/_shared.ts

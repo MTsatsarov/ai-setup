@@ -5,11 +5,11 @@
   "label": "AutoMapper profiles",
   "description": "Convention-based mapping with per-feature Profile classes. ProjectTo pushes the projection into SQL so only the DTO's columns are selected.",
   "requires": { "backend-framework": ["aspnet-core"] },
-  "$comment": "The crud_* vars are consumed by orm/efcore's CrudService.cs template. All three mapping fragments must define the SAME keys — erb throws on a missing path, and \"\" is falsy, which is how the template skips a block.",
+  "$comment": "PINNED to AutoMapper 14.0.0 ON PURPOSE: it is the last MIT release — 15+ is commercially licensed (Lucky Penny Software) and the project owner chose not to pay. 14.0.0 carries three HIGH advisories that are only fixed in licensed versions (GHSA-rvv3-g6hj-g44x, GHSA-gpwp-5797-mjff, GHSA-6vhm-j9h7-f9gh — all denial of service through uncontrolled recursion when mapping deep or self-referencing graphs), so restore prints NU1903. Mitigation lives in models-mapping.md: request DTOs never contain recursive types. Do not bump the major without a licence decision; Mapster (MIT, no advisories) is the free alternative. The crud_* vars are consumed by orm/efcore's CrudService.cs template. All three mapping fragments must define the SAME keys — erb throws on a missing path, and \"\" is falsy, which is how the template skips a block.",
 
   "vars": {
     "name": "AutoMapper",
-    "package_version": "17.0.0",
+    "package_version": "14.0.0",
     "quality_checks": ["Reads use `ProjectTo<TDto>` rather than loading a collection of entities and mapping it in memory"],
     "crud_usings": "using AutoMapper;\nusing AutoMapper.QueryableExtensions;",
     "crud_ctor_params": "AppDbContext db, IMapper mapper",

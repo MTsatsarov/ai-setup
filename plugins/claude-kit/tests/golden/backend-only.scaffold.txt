@@ -1,5 +1,8 @@
 Would scaffold into /tmp/kit-golden
 
+Requires:
+  node >= 20.11.0  (backend-framework/nestjs)
+
 Written first (2) — commands below depend on these:
   package.json
   .gitignore
@@ -10,14 +13,15 @@ Commands (6) — run in order, stopping at the first failure:
    2. npm install --workspaces --include-workspace-root
    3. npm install --workspace apps/api @nestjs/swagger@11.4.8 class-validator@0.15.1 class-transformer@0.5.1
    4. rm -f apps/api/src/app.controller.ts apps/api/src/app.service.ts apps/api/src/app.controller.spec.ts
-      note: the CLI's sample controller/service are replaced by the first real feature; the app.module.ts convention below drops the imports they left behind
+      note: the CLI's sample controller/service are replaced by the first real feature; the app.module.ts convention below drops the imports they left behind, and the shared DTO's spec below replaces the deleted sample spec so the zero-tests guard in verify.sh passes on a fresh project
    5. npm install --workspace apps/api drizzle-orm@0.45.4 pg@8.23.1
    6. npm install --workspace apps/api -D drizzle-kit@0.31.11 @types/pg@8.23.1
 
-Convention files (9) — rendered from the library, then written:
+Convention files (10) — rendered from the library, then written:
   apps/api/src/main.ts
   apps/api/src/app.module.ts
   apps/api/src/common/dto/base-paginated-request.dto.ts
+  apps/api/src/common/dto/base-paginated-request.dto.spec.ts
   apps/api/drizzle.config.ts
   apps/api/tsconfig.build.json
   apps/api/src/db/schema/_shared.ts

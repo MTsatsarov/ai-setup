@@ -167,6 +167,22 @@ return Mapper.Map<List<EntityNameListItem>>(entities);
 `ProjectTo` also resolves navigation properties without an explicit `Include`, because the
 projection tells EF Core exactly which joins it needs.
 
+### The version is pinned on purpose
+
+AutoMapper stays on **14.0.0**, the last MIT-licensed release; 15 and later are commercial
+and this project does not pay for them. Restore therefore prints `NU1903` for three
+denial-of-service advisories (GHSA-rvv3-g6hj-g44x, GHSA-gpwp-5797-mjff, GHSA-6vhm-j9h7-f9gh),
+which are fixed only in the licensed versions.
+
+- **Never upgrade AutoMapper** to clear the warning — that is a licence decision, not a fix.
+- **Never suppress `NU1903`** with `<NoWarn>` or `<NuGetAuditSuppress>`; the warning stays
+  visible so the decision stays visible.
+- The advisories are all uncontrolled recursion while mapping a deep or self-referencing
+  object graph. **Request DTOs must not contain recursive types** (a DTO that holds itself, or
+  a cycle between DTOs), so input posted by a client can never drive the mapper into deep
+  recursion. Map entity graphs to responses with `ProjectTo`, which EF Core translates to SQL,
+  instead of `Map` on loaded object graphs.
+
 ### Rules
 - **Never map DTO → entity for updates blindly.** `Ignore()` every server-owned field, or a client
   can set `Id`/`IsDeleted` by posting them.

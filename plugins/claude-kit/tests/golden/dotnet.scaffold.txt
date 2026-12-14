@@ -18,7 +18,7 @@ Commands (14) — run in order, stopping at the first failure:
    9. dotnet add src/DemoCRM.Api package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.4
   10. dotnet new tool-manifest && dotnet tool install dotnet-ef --version 10.0.15
       note: a repo-local tool, pinned to the EF Core version: `dotnet ef` matches the runtime packages, and a fresh clone gets it with `dotnet tool restore`
-  11. dotnet add src/DemoCRM.Api package AutoMapper --version 17.0.0
+  11. dotnet add src/DemoCRM.Api package AutoMapper --version 14.0.0
   12. npx -y @angular/cli@21.2.31 new demo-crm-web --directory angular --routing --style=scss --skip-git --package-manager npm --defaults
   13. npx ng add angular-eslint@21.4.0 --skip-confirmation
       note: the CLI starter has no linter; verify.sh runs `npm run lint`

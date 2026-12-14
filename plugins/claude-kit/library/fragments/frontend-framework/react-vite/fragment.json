@@ -52,7 +52,10 @@
     }
   },
   "scaffold": {
-    "$comment": "PINNED: create-vite 9.4.0 (React 19 / Vite 8 template) plus exact versions for every added dependency; verified scaffolded and built on Node 24.19 (Dec 2026). Config files are staged under .claude-kit/scaffold via pre-conventions and copied into apps/web AFTER create-vite but BEFORE the ui-kit step, because shadcn init (a ui-kit command) needs the Vite config, Tailwind and the @/* alias already present — post-conventions run too late. TS 6.0 deprecates baseUrl, so tsconfig.app.json uses paths without it; the root tsconfig carries baseUrl+paths (it has files:[] so no deprecation) solely so shadcn resolves @ to src. The Vite tsconfig also enables erasableSyntaxOnly (no TS parameter properties).",
+    "$comment": "PINNED: create-vite 9.4.0 (React 19 / Vite 8 template) plus exact versions for every added dependency; verified scaffolded and built on Node 24.19 (Dec 2026). Config files are staged under .claude-kit/scaffold via pre-conventions and copied into apps/web AFTER create-vite but BEFORE the ui-kit step, because shadcn init (a ui-kit command) needs the Vite config, Tailwind and the @/* alias already present — post-conventions run too late. The Node floor is create-vite 9.4.0 / Vite 8's engines field (^20.19 || >=22.12), declared in `requires` as its lower bound. TS 6.0 deprecates baseUrl, so tsconfig.app.json uses paths without it; the root tsconfig carries baseUrl+paths (it has files:[] so no deprecation) solely so shadcn resolves @ to src. The Vite tsconfig also enables erasableSyntaxOnly (no TS parameter properties).",
+    "requires": {
+      "node": "20.19.0"
+    },
     "commands": [
       {
         "run": "mkdir -p apps",

@@ -1,1 +1,1 @@
-- **Mapping:** <% mapping.name %> — one `Profile` per feature, reads projected with `ProjectTo`
+- **Mapping:** <% mapping.name %> — one `Profile` per feature, reads projected with `ProjectTo` — pinned to 14.0.0, the last free (MIT) release; see the backend-models skill before touching the version

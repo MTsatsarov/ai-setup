@@ -66,7 +66,8 @@ in without forking the NestJS body.
 `/claude-kit:new-project` **scaffolds the running application** (via the stack's own CLIs —
 `nest new`, `dotnet new`, `create-next-app`, `create vite`, `ng new`) **and** generates the
 matching `.claude/` payload. Every scaffold command names an exact version — .NET 10 / EF Core
-10, NestJS 11, Next.js 16, Vite 8, Angular 21 + PrimeNG 21, MUI 9, shadcn 4 — and each pin's
+10, NestJS 11, Next.js 16, Vite 8, Angular 21 + PrimeNG 21, MUI 9, shadcn 4, AutoMapper 14 (the last MIT release; its
+known advisories are documented in the generated backend-models skill) — and each pin's
 reason lives in its fragment's `$comment`. `tests/run.sh` resolves + renders every one of the
 **648** legal axis combinations, with every project option off and on.
 

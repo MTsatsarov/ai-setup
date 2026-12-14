@@ -5,7 +5,7 @@
 - **ORM:** Entity Framework Core 10.0.15, PostgreSQL — entities beside their feature, EF configurations at `src/ReactShadcn.Api/Data/Configurations`, generated migrations at `src/ReactShadcn.Api/Data/Migrations` (never hand-edited)
 - **Auth:** JWT bearer tokens — stateless, sent in the `Authorization` header
 - **Authorization:** role-based (RBAC) — deny-by-default, roles checked declaratively at the endpoint
-- **Mapping:** AutoMapper — one `Profile` per feature, reads projected with `ProjectTo`
+- **Mapping:** AutoMapper — one `Profile` per feature, reads projected with `ProjectTo` — pinned to 14.0.0, the last free (MIT) release; see the backend-models skill before touching the version
 - **Frontend:** React (Vite) (React 19 / Vite 8) — client-rendered SPA, source at `apps/web/src`, styled with shadcn/ui + Tailwind
 
 ### Key Rules

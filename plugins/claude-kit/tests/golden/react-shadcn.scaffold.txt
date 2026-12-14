@@ -2,6 +2,7 @@ Would scaffold into /tmp/kit-golden
 
 Requires:
   dotnet >= 10.0.100  (backend-framework/aspnet-core)
+  node >= 20.19.0  (frontend-framework/react-vite)
 
 Written first (4) — commands below depend on these:
   .claude-kit/scaffold/react-vite/vite.config.ts
@@ -23,7 +24,7 @@ Commands (17) — run in order, stopping at the first failure:
    9. dotnet add src/ReactShadcn.Api package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.4
   10. dotnet new tool-manifest && dotnet tool install dotnet-ef --version 10.0.15
       note: a repo-local tool, pinned to the EF Core version: `dotnet ef` matches the runtime packages, and a fresh clone gets it with `dotnet tool restore`
-  11. dotnet add src/ReactShadcn.Api package AutoMapper --version 17.0.0
+  11. dotnet add src/ReactShadcn.Api package AutoMapper --version 14.0.0
   12. mkdir -p apps
       note: create-vite needs the parent dir to exist
   13. npm create vite@9.4.0 apps/web -- --template react-ts

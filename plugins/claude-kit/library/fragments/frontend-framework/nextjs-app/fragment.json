@@ -51,7 +51,10 @@
     }
   },
   "scaffold": {
-    "$comment": "Verified end to end on Node 22.16: create-next-app succeeds, the app builds, and the generated route tree renders. --disable-git matters — without it the CLI initialises a nested git repo inside apps/web, which breaks the surrounding monorepo.",
+    "$comment": "PINNED to Next.js 16 (create-next-app 16.4.6). @mui/material-nextjs imports a Next-major-specific subpath (v16-appRouter), so a Next major bump means re-checking ui-kit/mui too. The Node floor is create-next-app's engines field (>=20.9), declared in `requires`. VERIFIED end to end on Node 24.19 (Dec 2026): create-next-app succeeds, the app builds, and the generated route tree renders. --disable-git matters — without it the CLI initialises a nested git repo inside apps/web, which breaks the surrounding monorepo.",
+    "requires": {
+      "node": "20.9.0"
+    },
     "commands": [
       {
         "run": "mkdir -p apps",

@@ -69,7 +69,10 @@
     }
   },
   "scaffold": {
-    "$comment": "PINNED to NestJS 11 (@nestjs/cli 11.0.24, @nestjs/swagger 11.4.8). Nest 12 (Aug 2026) starts projects as ESM with moduleResolution nodenext, so every relative import in the convention files needs a .js extension — moving to 12 is a port of those files, not a version bump. @nestjs/swagger must match the Nest major (its peer is @nestjs/common ^<major>); unpinned it resolves to 12.x, whose peer range excludes a Nest 11 app. Verified end to end: these exact commands produce a project that builds, boots, serves Swagger at /docs, and rejects invalid bodies via the global ValidationPipe.",
+    "$comment": "PINNED to NestJS 11 (@nestjs/cli 11.0.24, @nestjs/swagger 11.4.8). Nest 12 (Aug 2026) starts projects as ESM with moduleResolution nodenext, so every relative import in the convention files needs a .js extension — moving to 12 is a port of those files, not a version bump. @nestjs/swagger must match the Nest major (its peer is @nestjs/common ^<major>); unpinned it resolves to 12.x, whose peer range excludes a Nest 11 app. The Node floor is @nestjs/cli 11.0.24's engines field (>=20.11), declared in `requires`. Verified end to end: these exact commands produce a project that builds, boots, serves Swagger at /docs, and rejects invalid bodies via the global ValidationPipe.",
+    "requires": {
+      "node": "20.11.0"
+    },
     "commands": [
       {
         "run": "npx -y @nestjs/cli@<% backend-framework.cli_version %> new apps/api --skip-git --skip-install --package-manager npm",
@@ -83,7 +86,7 @@
       },
       {
         "run": "rm -f apps/api/src/app.controller.ts apps/api/src/app.service.ts apps/api/src/app.controller.spec.ts",
-        "note": "the CLI's sample controller/service are replaced by the first real feature; the app.module.ts convention below drops the imports they left behind"
+        "note": "the CLI's sample controller/service are replaced by the first real feature; the app.module.ts convention below drops the imports they left behind, and the shared DTO's spec below replaces the deleted sample spec so the zero-tests guard in verify.sh passes on a fresh project"
       }
     ],
     "conventions": [
@@ -108,6 +111,10 @@
       {
         "from": "conventions/files/dto/base-paginated-request.dto.ts",
         "to": "apps/api/src/common/dto/base-paginated-request.dto.ts"
+      },
+      {
+        "from": "conventions/files/dto/base-paginated-request.dto.spec.ts",
+        "to": "apps/api/src/common/dto/base-paginated-request.dto.spec.ts"
       }
     ]
   },
