@@ -204,9 +204,9 @@
         "frontend-framework"
       ]
     },
-    "ship": {
+    "deliver": {
       "owner": "base",
-      "body": "base/skills/ship/SKILL.md.tmpl",
+      "body": "base/skills/deliver/SKILL.md.tmpl",
       "group": "Workflow",
       "agent": null,
       "composite": true,
@@ -273,7 +273,7 @@
       "group": "Workflow",
       "agent": null,
       "composite": true,
-      "$comment": "Adjacent to the loop, never inside it: /ship prints it as a next command and stops. Gated on having a frontend, because there has to be something to click.",
+      "$comment": "Adjacent to the loop, never inside it: /deliver prints it as a next command and stops. Gated on having a frontend, because there has to be something to click.",
       "skip_when": {
         "frontend-framework": [
           "none"

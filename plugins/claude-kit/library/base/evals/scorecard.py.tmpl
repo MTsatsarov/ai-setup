@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Scorecard: how much human work each finished /ship run still needed.
+"""Scorecard: how much human work each finished /deliver run still needed.
 
-Reads the /ship state files, the PRs they opened and the human review on them,
+Reads the /deliver state files, the PRs they opened and the human review on them,
 and reports per run and per week. See README.md next to this file.
 """
 
@@ -36,7 +36,7 @@ NOW_PARTS = ("CLAUDE.md", "agents", "skills", "hooks", "knowledge", "scripts")
 CATEGORIES = ("rule-broken", "missing-rule", "bug", "business", "discussion")
 ACTIONABLE = ("rule-broken", "missing-rule", "bug")
 # Left out of the line counts: what a CLI generates (the paths the setup's
-# hooks guard) and lockfiles. Neither is work /ship or a human wrote.
+# hooks guard) and lockfiles. Neither is work /deliver or a human wrote.
 LOCKFILES = r"(^|/)(yarn\.lock|package-lock\.json|pnpm-lock\.yaml|packages\.lock\.json|bun\.lockb?)$"
 GENERATED = re.compile("|".join([re.escape(g) for g in ev.GUARDED] + [LOCKFILES]))
 AREA_ATTEMPTS = [(a["id"], a["attempts"].split(".", 1)[1]) for a in ev.CFG.get("areas") or []]
@@ -480,14 +480,14 @@ def flatten_comments(rows):
 
 
 def render_md(rows, agg, weeks, comments, cost, model, classify_on):
-    lines = ["# /ship scorecard", "",
+    lines = ["# /deliver scorecard", "",
              f"Generated {ev.now_iso()} · {agg['runs']} runs · {agg['shipped']} with a PR · {agg['stopped']} stopped · "
              f"classification {'by ' + model + f' (${cost:.2f} this run)' if classify_on else 'off'}", "",
              "## Overall", "",
              "| Metric | Value |", "|---|---|",
              f"| Merged PRs | {agg['merged']} of {agg['shipped']} |",
-             f"| PRs no human had to touch after /ship | {agg['no_rework']} of {agg['shipped']} |",
-             f"| Mean rework lines after /ship | {fmt(agg['mean_rework_lines'])} |",
+             f"| PRs no human had to touch after /deliver | {agg['no_rework']} of {agg['shipped']} |",
+             f"| Mean rework lines after /deliver | {fmt(agg['mean_rework_lines'])} |",
              f"| Mean rework ÷ shipped lines | {fmt(agg['mean_rework_ratio'], pct=True)} |",
              f"| Mean human comments per PR | {fmt(agg['mean_comments'])} |",
              f"| Mean actionable comments per PR (rule-broken + missing-rule + bug) | {fmt(agg['mean_actionable'])} |",
@@ -538,9 +538,9 @@ def render_md(rows, agg, weeks, comments, cost, model, classify_on):
         for c in covered:
             lines.append(f"- [{c['key']}]({c['url']}) — {c['note']} → `{c['now_ref']}`")
     lines += ["", "## How to read it", "",
-              "- **Rework lines**: lines changed in the PR's files by non-merge commits pushed after /ship reported ready "
+              "- **Rework lines**: lines changed in the PR's files by non-merge commits pushed after /deliver reported ready "
               "(the report's `Recorded` time, plus 10 minutes). Includes fixes made with Claude in a later session. "
-              "It is churn: a line rewritten twice counts twice, so it can exceed 100% of what /ship wrote. "
+              "It is churn: a line rewritten twice counts twice, so it can exceed 100% of what /deliver wrote. "
               "Generated files (the paths the setup's hooks guard, and lockfiles) are left out of both counts.",
               "- **Rule broken**: the setup at ship time already had the rule. **Missing rule**: it did not. "
               "Both are graded by a model against the setup files, so spot-check the links.",
@@ -553,14 +553,14 @@ def render_html(md_rows, agg, weeks, comments, cost, model, classify_on, rows):
     e = html.escape
     parts = [f"<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
              f"<title>Ship scorecard</title><style>{style}</style></head><body><main>",
-             "<h1>/ship scorecard</h1>",
+             "<h1>/deliver scorecard</h1>",
              f"<p class=muted>Generated {e(ev.now_iso())} · {agg['runs']} runs · {agg['shipped']} with a PR · {agg['stopped']} stopped · "
              f"classification {'by ' + e(model) + f' (${cost:.2f} this run)' if classify_on else 'off'}</p>",
              "<h2>Overall</h2><div class=card><table>"]
     overall = [
         ("Merged PRs", f"{agg['merged']} of {agg['shipped']}"),
-        ("PRs no human had to touch after /ship", f"{agg['no_rework']} of {agg['shipped']}"),
-        ("Mean rework lines after /ship", fmt(agg["mean_rework_lines"])),
+        ("PRs no human had to touch after /deliver", f"{agg['no_rework']} of {agg['shipped']}"),
+        ("Mean rework lines after /deliver", fmt(agg["mean_rework_lines"])),
         ("Mean rework ÷ shipped lines", fmt(agg["mean_rework_ratio"], pct=True)),
         ("Mean human comments per PR", fmt(agg["mean_comments"])),
         ("Mean actionable comments per PR", fmt(agg["mean_actionable"])),
@@ -610,7 +610,7 @@ def render_html(md_rows, agg, weeks, comments, cost, model, classify_on, rows):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Scorecard of finished /ship runs")
+    ap = argparse.ArgumentParser(description="Scorecard of finished /deliver runs")
     ap.add_argument("--since", help="only runs ready on or after YYYY-MM-DD")
     ap.add_argument("--no-classify", action="store_true", help="skip the model pass over human comments (free)")
     ap.add_argument("--model", default="sonnet", help="model for the comment classification (default sonnet)")
@@ -630,7 +630,7 @@ def main():
 
     runs = load_runs(since)
     if not runs:
-        ev.die(f"no /ship state files under {PLANS}")
+        ev.die(f"no /deliver state files under {PLANS}")
     say(f"Scorecard over {len(runs)} runs")
     rows, cost = build(runs, classify_on, args.model, args.jobs, args.refresh, args.reclassify, args.max_cost_usd)
     agg = aggregate(rows)

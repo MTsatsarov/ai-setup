@@ -42,6 +42,7 @@
 
 **Workflow**
 - `create-task`
+- `deliver`
 - `implement-plan`
 - `list-skills`
 - `manual-qa`
@@ -53,7 +54,6 @@
 - `retro`
 - `review-pr`
 - `self-check`
-- `ship`
 - `task-question`
 - `trace-ticket`
 - `verify-change`
@@ -73,7 +73,7 @@ new branch or open a PR — and every PR it opens is a draft.
 ### The loop
 
 ```
-/loop /ship PROJ-123
+/loop /deliver PROJ-123
 ```
 
 One stage per invocation, each in a fresh context, re-armed by `ScheduleWakeup`:

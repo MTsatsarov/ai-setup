@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================
-# scorecard.sh — how much human work each finished /ship run still needed
+# scorecard.sh — how much human work each finished /deliver run still needed
 # =====================================================
 #
 #   .claude/evals/scorecard.sh [--since 2026-11-01] [--no-classify] [--reclassify] [--max-cost-usd 15]

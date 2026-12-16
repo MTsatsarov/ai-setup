@@ -120,7 +120,7 @@ export function resolvePlan(answersDoc) {
       // rather than trusting a hand-edited answers file to contain no quote.
       notification_title_sh: String(project.notification_title ?? project.name).replace(/'/g, `'\\''`),
       repo: project.repo ?? '',
-      // Only ever interpolated into documentation — pr.sh and /ship read the
+      // Only ever interpolated into documentation — pr.sh and /deliver read the
       // real login from `gh api user` at runtime. Left empty it renders a
       // branch convention as "/<slug>", which reads like a broken path rather
       // than a placeholder, so an unanswered value says so out loud.
@@ -148,7 +148,7 @@ export function resolvePlan(answersDoc) {
       evals: project.evals === true,
       // Opt-in, strictly boolean for the same reason: builds and lint run in a
       // memory-limited container, one at a time machine-wide, so parallel
-      // /ship and /verify-change runs stop pushing the host into swap.
+      // /deliver and /verify-change runs stop pushing the host into swap.
       docker_builds: project.docker_builds === true,
     },
   };
@@ -542,7 +542,7 @@ export function resolvePlan(answersDoc) {
     enabled: hasFrontend,
   };
   // Every app directory with its own node_modules. A fresh git worktree has
-  // none, so /ship's worktree and the review worktree both symlink the main
+  // none, so /deliver's worktree and the review worktree both symlink the main
   // checkout's — without it the first verify in a worktree fails on missing
   // packages, and LSP in a review worktree resolves nothing.
   const backendFrag = selected.find((f) => f.axis === 'backend-framework');
@@ -742,7 +742,7 @@ export function resolvePlan(answersDoc) {
       ...baseHooks,
     ])].sort().join('|'),
     agents: agents.map((a) => a.name).sort().join('|'),
-    commands: [...new Set([...slots.map((s) => s.emit), 'ship', 'loop'])].sort().join('|'),
+    commands: [...new Set([...slots.map((s) => s.emit), 'deliver', 'loop'])].sort().join('|'),
     docs: shared.map((s) => s.name).sort().join('|'),
   };
 

@@ -1,15 +1,15 @@
 ---
-name: ship
+name: deliver
 description: Take a task from ClickUp to a reviewed draft PR autonomously — plan, implement, verify until green, open a draft PR, self-review and fix — stopping only for drift or a failure it cannot resolve. Works in a dedicated git worktree so the main checkout is never touched.
 argument-hint: <86abc12 | "free-text description">
 ---
 
-# /ship — The Stage Machine
+# /deliver — The Stage Machine
 
 Drives the whole chain: plan → implement → PR → self-check → report.
 
 ```
-/loop /ship 86abc12
+/loop /deliver 86abc12
 ```
 
 Hold `.claude/skills/shared/safety-invariants.md` at **every** stage. Full
@@ -31,12 +31,12 @@ The repeating comes from the harness, not from you. At the end of a stage call
 
 - `delaySeconds: 60` — the next stage is real work, not a wait on external state
 - `noop: false` — the stage advanced something
-- `prompt: "/ship <ID>"` — **the resolved id, never the original description**
+- `prompt: "/deliver <ID>"` — **the resolved id, never the original description**
 
 That prompt is load-bearing. Stage 1 turns a sentence into a slug; if the
 wake-up still carries the sentence, every wake-up re-enters Stage 1, re-plans
 from scratch, and the run never advances while looking perfectly busy. Pass
-`/ship punch-card-expiry`, not `/ship "punch cards should…"`.
+`/deliver punch-card-expiry`, not `/deliver "punch cards should…"`.
 
 On `stage=ready` or `stage=stopped`, call `ScheduleWakeup({stop: true})` instead
 — a finished or halted task must not keep waking up.
@@ -132,16 +132,17 @@ lives here rather than in Stage 1):
 SLUG=$("$MAIN"/.claude/scripts/plan-state.sh <ID> get branchSlug)
 [[ -z "$SLUG" ]] && { echo "no branchSlug — Stage 1 did not complete"; exit 1; }
 
-WORKTREE=~/repos/react-mui-worktrees/<ID>
+WORKTREE=~/repos/nextjs-shadcn-worktrees/<ID>
 if ! git worktree list | grep -q "$WORKTREE"; then
   USER=$(gh api user --jq .login)
-  mkdir -p ~/repos/react-mui-worktrees
+  mkdir -p ~/repos/nextjs-shadcn-worktrees
   git fetch origin main
   git worktree add "$WORKTREE" -b "$USER/<ID>/$SLUG" origin/main
 fi
 for d in . apps/api apps/web ; do   # '.': npm workspaces hoist to the root
   [ -d "$MAIN/$d/node_modules" ] && ln -sfn "$MAIN/$d/node_modules" "$WORKTREE/$d/node_modules"
 done
+ln -sfn "$MAIN"/.claude "$WORKTREE"/.claude   # not in git: the setup is private
 "$MAIN"/.claude/scripts/plan-state.sh <ID> set worktree="$WORKTREE"
 ```
 
@@ -156,7 +157,7 @@ stage. If the plan changes a `package.json`, install in the worktree instead.
 
 A worktree keeps the main checkout and its uncommitted work untouched for the
 twenty minutes this run takes. `git add -A` inside `pr.sh` is safe **only**
-because of this isolation — never run `/ship` directly in the main checkout.
+because of this isolation — never run `/deliver` directly in the main checkout.
 
 **Stage 2b** — execute `/implement-plan <ID>` inside the worktree. Its own
 self-check step is **skipped here**; Stage 4 runs it as its own stage, and doing
@@ -234,5 +235,5 @@ invocation means "your head" does not survive to the next stage.
 
 For tasks whose shape is already clear. For anything exploratory, ambiguous or
 architecturally open, run the stages by hand and read the output between them.
-`/ship` removes the gates; it does not remove the need for judgement about when
+`/deliver` removes the gates; it does not remove the need for judgement about when
 gates matter.

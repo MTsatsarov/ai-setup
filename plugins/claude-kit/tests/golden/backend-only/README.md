@@ -34,7 +34,7 @@ of the index deliberately. Ignoring them silently breaks the exclude pathspec in
 ## The loop
 
 ```
-/loop /ship "punch cards should expire a year after the last visit"
+/loop /deliver "punch cards should expire a year after the last visit"
 ```
 
 ```
@@ -58,7 +58,7 @@ bounded by a hard cap. **Watch** is time-based.
 
 ### One stage per invocation
 
-`/ship` runs exactly one stage and ends the turn, re-arming itself with
+`/deliver` runs exactly one stage and ends the turn, re-arming itself with
 `ScheduleWakeup`. A full run in one context is both the most expensive context
 here and the one most likely to compact halfway through — and a compact
 mid-stage loses the attempt counters with everything else. One stage per
@@ -79,7 +79,7 @@ model's head**. A counter you cannot read back after a compact is not a cap.
 | `/pr-self-check <pr> [--auto]` | review the PR, fix, push |
 | `/pr-watch <pr>` | one tick — drive it with `/loop 15m` |
 | `/review-pr <pr>` | review someone else's PR and post comments |
-| `/ship <id\|"description">` | the stage machine that drives all of the above |
+| `/deliver <id\|"description">` | the stage machine that drives all of the above |
 | `/list-skills [filter] [--full]` | every skill with what it does, read from the frontmatter at run time |
 | `/trace-ticket <file:line\|"symbol">` | why does this code exist — line → commit → PR, quoting the record, never inventing a reason |
 | `/regenerate-migration [branch] [name]` | rebuild your Drizzle ORM migration on top of a `main` that gained one first, and prove the result |
@@ -95,16 +95,16 @@ in a linked worktree, where `git worktree remove --force` would delete it.
 | `taskId` | `plan-state.sh` | on first write |
 | `stage` | each stage | `planned` → `implementing` → `verified` → `pr-open` → `self-checked` → `ready`, or `stopped` |
 | `branchSlug` | `/plan-task` | the branch is built from it |
-| `baseline.head` | `/ship` Stage 1 | the commit the run started from |
+| `baseline.head` | `/deliver` Stage 1 | the commit the run started from |
 | `branchName`, `prNumber`, `prUrl`, `isDraft` | `pr.sh` | the PR handoff |
-| `worktree` | `/ship` Stage 2a | the task worktree path |
+| `worktree` | `/deliver` Stage 2a | the task worktree path |
 | `verify.tier`, `verify.verdict` | `/implement-plan` | the last verification |
 | `verify.backendAttempts` | `/verify-change` | cap counter for Backend — written **before** each attempt |
 | `verify.testsAttempts` | `/verify-change` | cap counter for Tests — written **before** each attempt |
 | `selfCheck.round` | `/pr-self-check` | cap counter, same rule |
 | `qa.warranted`, `qa.what` | `/plan-task` | whether a browser pass is worth it |
 | `stop.*` | any halt | `reason`, `stage`, `summary`, `report` |
-| `report.path` | `/ship` Stage 5 | the run report |
+| `report.path` | `/deliver` Stage 5 | the run report |
 
 `.claude/scripts/statusline.sh` renders the most recent one as a single line,
 and goes quiet after six hours — the difference between an indicator and

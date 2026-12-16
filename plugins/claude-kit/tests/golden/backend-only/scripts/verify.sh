@@ -31,7 +31,7 @@
 set -uo pipefail
 
 # Resolved before any cd: the script can be called by a relative path, and
-# under /ship it runs from the main checkout against a worktree.
+# under /deliver it runs from the main checkout against a worktree.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$SCRIPT_DIR/verify-stamp.sh"
 CODE_RULES="$(cd "$SCRIPT_DIR/../hooks" && pwd)/code-rules.sh"

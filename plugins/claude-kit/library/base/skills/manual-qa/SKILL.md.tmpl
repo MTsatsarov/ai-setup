@@ -6,7 +6,7 @@ argument-hint: "[<task id> | \"free-text: what to test\"] — optional; defaults
 
 # /manual-qa — Drive the App Like a Person
 
-**Not in the loop.** `/ship` prints `/manual-qa <ID>` as a next command and
+**Not in the loop.** `/deliver` prints `/manual-qa <ID>` as a next command and
 stops. QA drives a real browser against a real running stack; it stays
 human-triggered, because it has no gate behind it and no bounded fix loop.
 

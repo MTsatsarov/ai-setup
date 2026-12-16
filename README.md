@@ -79,7 +79,7 @@ Team choices rather than stack choices — asked in the interview, all off by de
 |---|---|
 | `block_comments` | code rules that block new code comments |
 | `private_setup` | `.claude/` kept out of git; commit messages, PR text and review comments that name the setup are refused (the name list is generated) |
-| `evals` | `.claude/evals/`: A/B a skill change on frozen cases with blind judging, plus a `/ship` rework scorecard |
+| `evals` | `.claude/evals/`: A/B a skill change on frozen cases with blind judging, plus a `/deliver` rework scorecard |
 | `docker_builds` | `verify.sh` builds and lints in a memory-limited container, one at a time machine-wide |
 
 Beyond the CLI output, the scaffold lays down the house conventions as **real source files** —
@@ -152,7 +152,7 @@ Beyond stack knowledge, every generated payload carries a **closed loop**: a
 resumable stage machine that takes a task from a sentence to a reviewed draft PR.
 
 ```
-/loop /ship "punch cards should expire a year after the last visit"
+/loop /deliver "punch cards should expire a year after the last visit"
 
 (no state) → planned → implementing → verified → pr-open → self-checked → ready
           ↘ (any boundary) ─────────────────────────────────────────────→ stopped
@@ -174,7 +174,7 @@ an explicit table of which rules a hook enforces and which are only prose.
 
 **Workflow skills** (`Workflow` group, owned by no axis, driven by you or by
 `/loop`): `plan-task`, `implement-plan`, `verify-change`, `self-check`, `pr`,
-`pr-self-check`, `pr-watch`, `review-pr`, `ship`, `list-skills` — plus `create-task` when there
+`pr-self-check`, `pr-watch`, `review-pr`, `deliver`, `list-skills` — plus `create-task` when there
 is a tracker and `manual-qa` when there is a frontend.
 
 **With no tracker**, the loop is ticket-less rather than degraded: the task is
