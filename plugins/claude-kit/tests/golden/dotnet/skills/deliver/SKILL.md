@@ -1,16 +1,15 @@
 ---
-name: ship
-<% if tracker.has_tracker %>description: Take a task from <% tracker.name %> to a reviewed draft PR autonomously — plan, implement, verify until green, open a draft PR, self-review and fix — stopping only for drift or a failure it cannot resolve. Works in a dedicated git worktree so the main checkout is never touched.
-argument-hint: <<% tracker.id_example %> | "free-text description"><% end %><% unless tracker.has_tracker %>description: Take a one-line description to a reviewed draft PR autonomously — plan, implement, verify until green, open a draft PR, self-review and fix — stopping only for open questions or a failure it cannot resolve. Works in a dedicated git worktree so the main checkout is never touched.
-argument-hint: <"free-text description" on the first run, then the resolved slug><% end %>
+name: deliver
+description: Take a task from Jira to a reviewed draft PR autonomously — plan, implement, verify until green, open a draft PR, self-review and fix — stopping only for drift or a failure it cannot resolve. Works in a dedicated git worktree so the main checkout is never touched.
+argument-hint: <PROJ-123 | "free-text description">
 ---
 
-# /ship — The Stage Machine
+# /deliver — The Stage Machine
 
 Drives the whole chain: plan → implement → PR → self-check → report.
 
 ```
-/loop /ship <% tracker.id_example %>
+/loop /deliver PROJ-123
 ```
 
 Hold `.claude/skills/shared/safety-invariants.md` at **every** stage. Full
@@ -32,12 +31,12 @@ The repeating comes from the harness, not from you. At the end of a stage call
 
 - `delaySeconds: 60` — the next stage is real work, not a wait on external state
 - `noop: false` — the stage advanced something
-- `prompt: "/ship <ID>"` — **the resolved id, never the original description**
+- `prompt: "/deliver <ID>"` — **the resolved id, never the original description**
 
 That prompt is load-bearing. Stage 1 turns a sentence into a slug; if the
 wake-up still carries the sentence, every wake-up re-enters Stage 1, re-plans
 from scratch, and the run never advances while looking perfectly busy. Pass
-`/ship punch-card-expiry`, not `/ship "punch cards should…"`.
+`/deliver punch-card-expiry`, not `/deliver "punch cards should…"`.
 
 On `stage=ready` or `stage=stopped`, call `ScheduleWakeup({stop: true})` instead
 — a finished or halted task must not keep waking up.
@@ -89,9 +88,9 @@ no build, no agents — and it is what makes the autonomy safe. Do not skip it.
    Surface `stop.summary` and `stop.report`, and **stop** — including
    `ScheduleWakeup({stop: true})`. Resuming into the same wall wastes a full run
    and buries the original reason under a second copy of it.
-<% if tracker.has_tracker %>
+
 4. **Drift check** — `.claude/skills/shared/tracker-drift-check.md` §2.
-<% end %>
+
 ## Stage 1 — Plan
 
 Only when there is no state file. Runs in the main checkout.
@@ -133,32 +132,31 @@ lives here rather than in Stage 1):
 SLUG=$("$MAIN"/.claude/scripts/plan-state.sh <ID> get branchSlug)
 [[ -z "$SLUG" ]] && { echo "no branchSlug — Stage 1 did not complete"; exit 1; }
 
-WORKTREE=<% project.worktree_root %>/<ID>
+WORKTREE=~/repos/demo-crm-worktrees/<ID>
 if ! git worktree list | grep -q "$WORKTREE"; then
   USER=$(gh api user --jq .login)
-  mkdir -p <% project.worktree_root %>
-  git fetch origin <% project.base_branch %>
-  git worktree add "$WORKTREE" -b "$USER/<% if tracker.has_tracker %><ID>/<% end %>$SLUG" origin/<% project.base_branch %>
+  mkdir -p ~/repos/demo-crm-worktrees
+  git fetch origin main
+  git worktree add "$WORKTREE" -b "$USER/<ID>/$SLUG" origin/main
 fi
-<% if has_node_apps %>for d in . <% each node_app_dirs %><% . %> <% end %>; do   # '.': npm workspaces hoist to the root
+for d in . angular ; do   # '.': npm workspaces hoist to the root
   [ -d "$MAIN/$d/node_modules" ] && ln -sfn "$MAIN/$d/node_modules" "$WORKTREE/$d/node_modules"
 done
-<% end %><% if project.private_setup %>ln -sfn "$MAIN"/.claude "$WORKTREE"/.claude   # not in git: the setup is private
-<% end %>"$MAIN"/.claude/scripts/plan-state.sh <ID> set worktree="$WORKTREE"
+"$MAIN"/.claude/scripts/plan-state.sh <ID> set worktree="$WORKTREE"
 ```
 
 The empty-slug guard is not defensive padding: without it the branch name ends
 in `/` and `git worktree add` fails with `not a valid branch name`, several
 stages away from the actual cause.
-<% if has_node_apps %>
+
 A fresh worktree has no `node_modules`, so the first `verify.sh` in it would
 fail on missing packages and burn a fix attempt on a non-problem. The symlinks
 reuse the main checkout's install; they are idempotent, like the rest of this
 stage. If the plan changes a `package.json`, install in the worktree instead.
-<% end %>
+
 A worktree keeps the main checkout and its uncommitted work untouched for the
 twenty minutes this run takes. `git add -A` inside `pr.sh` is safe **only**
-because of this isolation — never run `/ship` directly in the main checkout.
+because of this isolation — never run `/deliver` directly in the main checkout.
 
 **Stage 2b** — execute `/implement-plan <ID>` inside the worktree. Its own
 self-check step is **skipped here**; Stage 4 runs it as its own stage, and doing
@@ -191,7 +189,7 @@ Only `PASS` pushes; anything else writes a `push-blocked` stop record and halts.
 Then assert — do not repair:
 
 ```bash
-ls "$WORKTREE"/<% project.plans_dir %>/ 2>/dev/null && echo "⚠ artifact written to the worktree — a path resolution regressed"
+ls "$WORKTREE"/docs/plans/ 2>/dev/null && echo "⚠ artifact written to the worktree — a path resolution regressed"
 ```
 
 Assert rather than copy. A `cp` mop-up would quietly paper over the regression it
@@ -224,8 +222,10 @@ Finally, `ScheduleWakeup({stop: true})`.
 
 | Cap | Where it lives |
 |---|---|
-<% each areas %>| 3 verify attempts for <% .label %> | `<% .attempts %>` |
-<% end %>| 2 self-check rounds | `selfCheck.round` |
+| 3 verify attempts for Backend | `verify.backendAttempts` |
+| 3 verify attempts for Tests | `verify.testsAttempts` |
+| 3 verify attempts for Frontend | `verify.frontendAttempts` |
+| 2 self-check rounds | `selfCheck.round` |
 
 **All of them live in the state file, not in your head.** One stage per
 invocation means "your head" does not survive to the next stage.
@@ -234,5 +234,5 @@ invocation means "your head" does not survive to the next stage.
 
 For tasks whose shape is already clear. For anything exploratory, ambiguous or
 architecturally open, run the stages by hand and read the output between them.
-`/ship` removes the gates; it does not remove the need for judgement about when
+`/deliver` removes the gates; it does not remove the need for judgement about when
 gates matter.

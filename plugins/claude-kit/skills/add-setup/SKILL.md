@@ -91,9 +91,9 @@ tracked, say so: keeping it private means `git rm -r --cached .claude` in a comm
 the user makes deliberately — never do it yourself.
 
 **Ask whether to add the skill eval harness** (`evals`, default `false`). Yes
-emits `.claude/evals/`: an A/B runner that replays `/review-pr` or a past `/ship`
+emits `.claude/evals/`: an A/B runner that replays `/review-pr` or a past `/deliver`
 task under two versions of the setup (`local`, `ref:`, `pr:`, `kit:<path>`,
-`dir:`), judges the outputs blind and reports, plus a `/ship` rework scorecard.
+`dir:`), judges the outputs blind and reports, plus a `/deliver` rework scorecard.
 Every run costs real model spend, so it is opt-in; it needs `python3`, `gh` and
 `claude`.
 

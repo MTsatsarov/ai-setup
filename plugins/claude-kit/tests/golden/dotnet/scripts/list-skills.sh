@@ -37,7 +37,7 @@ set -uo pipefail
 SEP=$'\x1f'
 
 # The skills root is resolved from THIS script's location, never from the cwd
-# and never from `git rev-parse`: /ship runs stages inside a linked worktree,
+# and never from `git rev-parse`: /deliver runs stages inside a linked worktree,
 # whose toplevel is not where this .claude/ lives.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILLS_DIR="$(cd "$SCRIPT_DIR/../skills" && pwd)"

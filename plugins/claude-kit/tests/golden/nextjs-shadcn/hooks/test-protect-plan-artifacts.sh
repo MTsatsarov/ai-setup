@@ -128,7 +128,7 @@ expect allowed "echo $PLANS/x.md && $G add src/app.ts"
 CL=$(printf '.cl''aude')
 BD=$(printf 'back''end-developer')
 RV=$(printf 'pr''-reviewer')
-SH=$(printf '/sh''ip')
+SH=$(printf '/del''iver')
 PT=$(printf '/pl''an-task')
 SESS=$(printf 'Claude''-Session')
 expect blocked "$G commit -m 'fix: per $CL/skills/x'"

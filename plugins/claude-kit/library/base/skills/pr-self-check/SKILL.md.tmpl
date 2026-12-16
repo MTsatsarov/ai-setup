@@ -17,7 +17,7 @@ Hold `.claude/skills/shared/safety-invariants.md` throughout.
 Run the review exactly as the **Dispatch** section of
 `.claude/skills/shared/review-pipeline.md` says — prepare, the `pr-reviewer`
 agents with the verbatim brief, the coverage check, the merge — and read
-`<DIR>/findings.md`. Prepare with `review-plan.sh prepare <PR>`; under `/ship`,
+`<DIR>/findings.md`. Prepare with `review-plan.sh prepare <PR>`; under `/deliver`,
 with `review-plan.sh prepare <PR> --worktree <the run's worktree>`, so the
 review reads the branch exactly as the run left it.
 
@@ -114,7 +114,7 @@ Pushing after the removal pushes nothing.
 
 ## `--auto` mode
 
-`/ship` passes `--auto`. It changes exactly two things: no approval gate, and
+`/deliver` passes `--auto`. It changes exactly two things: no approval gate, and
 the outcome is decided by a table rather than by asking.
 
 | Situation | `--auto` does |

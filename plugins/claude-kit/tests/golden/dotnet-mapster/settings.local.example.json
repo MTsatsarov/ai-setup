@@ -1,5 +1,5 @@
 {
-  "$comment": "Copy to settings.local.json to let an unattended /ship run proceed without a permission prompt per command. Read every line first — this is the file that decides what the loop may do while nobody is watching.",
+  "$comment": "Copy to settings.local.json to let an unattended /deliver run proceed without a permission prompt per command. Read every line first — this is the file that decides what the loop may do while nobody is watching.",
   "permissions": {
     "allow": [
       "Bash(.claude/scripts/verify.sh:*)",

@@ -1,6 +1,6 @@
 ---
 name: docker-env
-description: How <% project.name %>'s builds run in Docker — verify.sh runs every build and lint step through .claude/scripts/docker-build.sh in a memory-limited container, one at a time machine-wide, so parallel /ship and /verify-change runs stop pushing the host into swap, while tests stay on the host. Covers what the wrapper mounts, where build output lands, the memory settings, the lock, and what each Docker CAUSE means. Use when the user says "/docker-env", "docker build", "why is the build waiting", "CAUSE: DOCKER_UNAVAILABLE", "CAUSE: OOM", "CAUSE: IMAGE_BUILD_FAILED", or a build was OOM-killed.
+description: How <% project.name %>'s builds run in Docker — verify.sh runs every build and lint step through .claude/scripts/docker-build.sh in a memory-limited container, one at a time machine-wide, so parallel /deliver and /verify-change runs stop pushing the host into swap, while tests stay on the host. Covers what the wrapper mounts, where build output lands, the memory settings, the lock, and what each Docker CAUSE means. Use when the user says "/docker-env", "docker build", "why is the build waiting", "CAUSE: DOCKER_UNAVAILABLE", "CAUSE: OOM", "CAUSE: IMAGE_BUILD_FAILED", or a build was OOM-killed.
 ---
 
 # /docker-env — builds run in Docker
@@ -19,7 +19,7 @@ command a fragment declared, never one an agent composed.
 
 ## Why
 
-Parallel `/ship`, `/pr-watch` and `/verify-change` runs each build the whole app. Two
+Parallel `/deliver`, `/pr-watch` and `/verify-change` runs each build the whole app. Two
 of those at once on a laptop is how a machine ends up in swap, and a swapping
 machine makes every run slower, not just the extra one. In a container with
 `--memory`, a build can take at most its limit, never the host's RAM, and the lock

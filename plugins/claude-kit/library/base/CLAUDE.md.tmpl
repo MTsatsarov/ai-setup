@@ -23,7 +23,7 @@ new branch or open a PR — and every PR it opens is a draft.
 ### The loop
 
 ```
-<% if tracker.has_tracker %>/loop /ship <% tracker.id_example %><% end %><% unless tracker.has_tracker %>/loop /ship "a one-line description of the work"<% end %>
+<% if tracker.has_tracker %>/loop /deliver <% tracker.id_example %><% end %><% unless tracker.has_tracker %>/loop /deliver "a one-line description of the work"<% end %>
 ```
 
 One stage per invocation, each in a fresh context, re-armed by `ScheduleWakeup`:

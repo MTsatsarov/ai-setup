@@ -1,6 +1,6 @@
 # Reading a Jira task's attachments
 
-Shared by `/plan-task` (Step 1) and `/ship` (planning stage). Not a skill.
+Shared by `/plan-task` (Step 1) and `/deliver` (planning stage). Not a skill.
 
 The Atlassian MCP returns the ticket's text and its attachment **metadata**, never
 the pixels. A screenshot is normative (`/plan-task`: "the ticket is the spec"), so
@@ -66,7 +66,7 @@ shows. Transcribe — don't summarise away detail that the code has to match.
 
 - **Interactive `/plan-task`**: say which files and why in the Summary, and ask
   for them (the user can drop a file into the chat or run Chrome).
-- **`/ship`**: if the Chrome extension is not connected, or an image could not be
+- **`/deliver`**: if the Chrome extension is not connected, or an image could not be
   read, **stop** with a stop record (`stop.reason=attachments-unread`, naming the
   files; see `.claude/skills/shared/stop-record.md`). Planning past a screenshot that is the spec is how a run builds the
   wrong thing confidently. The one exception is a non-image file (xlsx, docx)

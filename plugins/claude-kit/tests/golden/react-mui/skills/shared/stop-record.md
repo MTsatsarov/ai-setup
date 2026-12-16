@@ -39,7 +39,7 @@ are the difference between "the loop stopped" and "the loop told you why".
 ```
 
 `stage=stopped` is deliberate: it is not one of the normal stage-machine values,
-so a later `/ship <ID>` sees it and surfaces the stop instead of silently
+so a later `/deliver <ID>` sees it and surfaces the stop instead of silently
 resuming into the same wall.
 
 ### 2. Human-readable — `docs/plans/<ID>.stop.md`

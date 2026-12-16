@@ -95,5 +95,5 @@ and the worktree; the work so far is still the work.
 |---|---|
 | `/plan-task` | writes the fingerprint |
 | `/implement-plan` | before delegating to any agent |
-| `/ship` | preflight, and before implement, PR and self-check |
+| `/deliver` | preflight, and before implement, PR and self-check |
 | `/pr-watch` | first tick of a session only |

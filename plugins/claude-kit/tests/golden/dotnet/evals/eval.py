@@ -440,7 +440,7 @@ def checkout_clone(arm, ref):
 
 
 def link_node_modules(root):
-    """Borrow the main checkout's node_modules, as /ship's worktrees do."""
+    """Borrow the main checkout's node_modules, as /deliver's worktrees do."""
     for d in CFG.get("node_app_dirs") or []:
         src, dst = MAIN_REPO / d / "node_modules", Path(root) / d / "node_modules"
         if src.is_dir() and dst.parent.is_dir() and not dst.exists() and not dst.is_symlink():
@@ -1316,7 +1316,7 @@ def is_historical(spec):
 def historical_variant(spec):
     variant = spec.split(":", 1)[1] if ":" in spec else "ship"
     if variant not in ("ship", "stage2"):
-        raise EvalError(f"`{spec}`: use `historical` (the commit /ship reported ready, after its self-check) or `historical:stage2` (its first commit, the Stage 2 output)")
+        raise EvalError(f"`{spec}`: use `historical` (the commit /deliver reported ready, after its self-check) or `historical:stage2` (its first commit, the Stage 2 output)")
     return variant
 
 
@@ -1389,11 +1389,11 @@ def snapshot_ticket(key, refresh=False):
     state_path, plan_path, task_path = plans / f"{key}.state.json", plans / f"{key}.md", plans / f"{key}.task.txt"
     for p in (state_path, plan_path):
         if not p.exists():
-            raise EvalError(f"{key}: {p} does not exist — a ship replay needs the /ship run's plan and state file")
+            raise EvalError(f"{key}: {p} does not exist — a ship replay needs the /deliver run's plan and state file")
     st = read_json(state_path)
     pr = st.get("prNumber")
     if not pr:
-        raise EvalError(f"{key}: the state file has no prNumber — /ship never opened a PR for it")
+        raise EvalError(f"{key}: the state file has no prNumber — /deliver never opened a PR for it")
     say(f"📸 snapshot {key} (PR #{pr})")
     view = gh_json(
         "pr", "view", str(pr), "-R", REPO, "--json",
@@ -1951,7 +1951,7 @@ def run_historical(run_dir, arm, case, clone):
         out.mkdir(parents=True, exist_ok=True)
         res = historical_result(meta, arm)
         write_json(path, res)
-        say(f"📜 {case} arm {arm['label']}: the original /ship run, commit {res['candidate']['commit'][:10]}")
+        say(f"📜 {case} arm {arm['label']}: the original /deliver run, commit {res['candidate']['commit'][:10]}")
     ensure_score(clone, meta, res, out)
     return res
 
@@ -2057,7 +2057,7 @@ def execute_ship(run_dir, cfg, suite, resume):
         for label, spec in zip(ARM_LABELS, cfg["specs"]):
             if is_historical(spec):
                 arms.append({"label": label, "spec": spec, "historical": True, "variant": historical_variant(spec),
-                             "path": None, "resolved": "original /ship run", "tree_hash": "—"})
+                             "path": None, "resolved": "original /deliver run", "tree_hash": "—"})
             else:
                 arms.append(prepare_arm(label, spec, []))
         real = [a for a in arms if not a.get("historical")]
@@ -2272,7 +2272,7 @@ def fmt_rules(r):
 
 
 def row_name(r):
-    return "A (original /ship)" if r["historical"] else f"{r['arm'].upper()}{r['run']}"
+    return "A (original /deliver)" if r["historical"] else f"{r['arm'].upper()}{r['run']}"
 
 
 def build_ship_report(run_dir, cfg, suite):
@@ -2307,15 +2307,15 @@ def build_ship_report(run_dir, cfg, suite):
     for label in ARM_LABELS:
         a = arms.get(label) or {}
         if a.get("historical"):
-            which = "the commit /ship reported ready (after its self-check rounds)" if a.get("variant") == "ship" else "its first commit (the Stage 2 output, before the self-check)"
-            md.append(f"- **{label.upper()}** `{a['spec']}` → the original /ship run, {which}")
+            which = "the commit /deliver reported ready (after its self-check rounds)" if a.get("variant") == "ship" else "its first commit (the Stage 2 output, before the self-check)"
+            md.append(f"- **{label.upper()}** `{a['spec']}` → the original /deliver run, {which}")
         elif a:
             md.append(f"- **{label.upper()}** `{a['spec']}` → {str(a.get('resolved'))[:12]} {a.get('subject', '')} (setup hash {a.get('tree_hash')})")
     md += ["", f"{len(cases)} ticket(s) × {cfg['runs']} run(s) · model {cfg.get('model') or 'default'} · judge {cfg['judge_model']} · total ${total:.2f}", ""]
     if caveat:
         md += [f"> ⚠️ {caveat}", ""]
     if hist and hist.get("variant") == "ship":
-        md += ["> A is the setup as it was then, and its commit already includes /ship's self-check fixes; B ran Stage 2 only. "
+        md += ["> A is the setup as it was then, and its commit already includes /deliver's self-check fixes; B ran Stage 2 only. "
                "`--a historical:stage2` compares like with like.", ""]
     md += ["| Metric | " + " | ".join(l.upper() for l in ARM_LABELS) + " |", "|---|---|---|"]
     for key, name, kind in (("repeated", "Human comments repeated (lower is better)", "num"), ("met", "Acceptance criteria met", "pct"),
@@ -2359,7 +2359,7 @@ def render_ship_html(cfg, arms, cases, per_arm, total, caveat, hist):
     for label in ARM_LABELS:
         a = arms.get(label) or {}
         if a.get("historical"):
-            desc = "the original /ship run — " + ("the commit it reported ready, after its self-check" if a.get("variant") == "ship" else "its first commit, the Stage 2 output")
+            desc = "the original /deliver run — " + ("the commit it reported ready, after its self-check" if a.get("variant") == "ship" else "its first commit, the Stage 2 output")
         else:
             desc = f"<code>{esc(str(a.get('resolved'))[:12])}</code> {esc(a.get('subject', ''))} · setup hash <code>{esc(a.get('tree_hash'))}</code>"
         parts.append(f"<tr><td class='{label.upper()}'>{label.upper()}</td><td><code>{esc(a.get('spec'))}</code> → {desc}</td></tr>")
@@ -2367,7 +2367,7 @@ def render_ship_html(cfg, arms, cases, per_arm, total, caveat, hist):
     if caveat:
         parts.append(f"<p class='v-unsure'>⚠️ {esc(caveat)}</p>")
     if hist and hist.get("variant") == "ship":
-        parts.append("<p class='muted'>A is the setup as it was then, and its commit already includes /ship's self-check fixes; B ran Stage 2 only. <code>--a historical:stage2</code> compares like with like.</p>")
+        parts.append("<p class='muted'>A is the setup as it was then, and its commit already includes /deliver's self-check fixes; B ran Stage 2 only. <code>--a historical:stage2</code> compares like with like.</p>")
     rows = []
     for key, name, kind in (("repeated", "Human comments repeated (lower is better)", "num"), ("met", "Acceptance criteria met", "pct"),
                             ("hidden", "Hidden test files passed", "pct"), ("compiled", "Hidden tests matched the names", "pct"),
@@ -2426,7 +2426,7 @@ def render_ship_html(cfg, arms, cases, per_arm, total, caveat, hist):
 
 def describe_spec(spec):
     if is_historical(spec):
-        return "the original /ship run (" + ("commit it reported ready, after self-check" if historical_variant(spec) == "ship" else "first commit, Stage 2 output") + ") — not run"
+        return "the original /deliver run (" + ("commit it reported ready, after self-check" if historical_variant(spec) == "ship" else "first commit, Stage 2 output") + ") — not run"
     if spec == "local":
         src = MAIN_REPO / ".claude"
         return f"{src} (setup hash {tree_hash(src) if src.is_dir() else 'missing'})"
@@ -2475,7 +2475,7 @@ def dry_run_ship(suite, cases, specs, runs, model, judge_model, max_cost):
         if meta.get("branch_slug"):
             leftovers = sorted(REVIEW_WT_ROOT.glob(f"*{meta['branch_slug']}*")) if REVIEW_WT_ROOT.exists() else []
             for wt in leftovers:
-                print(f"  ⚠️  the original /ship worktree {wt} may still exist; the runs are denied Read/Edit/Write there, but Bash could still reach it")
+                print(f"  ⚠️  the original /deliver worktree {wt} may still exist; the runs are denied Read/Edit/Write there, but Bash could still reach it")
         for label, spec in real:
             arm = ARMS_ROOT / label
             print(f"  clone {label} reset, before each run:")

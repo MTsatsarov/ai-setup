@@ -33,6 +33,7 @@
 - `backend-tests`
 
 **Workflow**
+- `deliver`
 - `implement-plan`
 - `list-skills`
 - `plan-task`
@@ -43,7 +44,6 @@
 - `retro`
 - `review-pr`
 - `self-check`
-- `ship`
 - `trace-ticket`
 - `verify-change`
 
@@ -56,7 +56,7 @@ new branch or open a PR — and every PR it opens is a draft.
 ### The loop
 
 ```
-/loop /ship "a one-line description of the work"
+/loop /deliver "a one-line description of the work"
 ```
 
 One stage per invocation, each in a fresh context, re-armed by `ScheduleWakeup`:

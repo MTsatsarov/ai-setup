@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================
-# statusline.sh — where the current /ship run is
+# statusline.sh — where the current /deliver run is
 # =====================================================
 #
 # Renders docs/plans/<ID>.state.json as one line for the Claude Code status
@@ -8,7 +8,7 @@
 #
 #   "statusLine": { "type": "command", "command": ".claude/scripts/statusline.sh" }
 #
-# /ship runs one stage per invocation, each in a fresh context, so between stages
+# /deliver runs one stage per invocation, each in a fresh context, so between stages
 # nothing on screen says where the run is. This does — and because the status line
 # is UI chrome, its output never enters the conversation, so it costs zero tokens
 # no matter how often it refreshes.
@@ -43,7 +43,7 @@ fi
 
 # --- locate the run -----------------------------------------------------
 # --git-common-dir is the one path every linked worktree shares, so this finds
-# the main checkout even when the status line is rendered inside a /ship worktree
+# the main checkout even when the status line is rendered inside a /deliver worktree
 # — which is exactly where you are during stages 2-4.
 GIT_COMMON=$(git -C "$CWD" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || quiet
 MAIN=$(dirname "$GIT_COMMON")

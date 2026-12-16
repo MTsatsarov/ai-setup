@@ -63,7 +63,7 @@ fi
 # Invariant 3, "never commit or push on a non-PASS verdict", checked against
 # this exact code. verify.sh records the tree it passed; the tree hashed here is
 # the one the `git add -A` below is about to commit. Resolved next to THIS
-# script, because under /ship it runs inside a worktree.
+# script, because under /deliver it runs inside a worktree.
 STAMP="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/verify-stamp.sh"
 TREE=$("$STAMP" tree .) || { echo "❌ could not hash the working tree"; exit 1; }
 if ! "$STAMP" check . "$TREE"; then
@@ -76,7 +76,7 @@ fi
 # BRANCH
 # =====================================================
 # Only create a branch when sitting on the base branch. If a task branch is
-# already checked out — which is the normal case under /ship, where the worktree
+# already checked out — which is the normal case under /deliver, where the worktree
 # was created with the branch — keep it.
 if [[ "$CURRENT_BRANCH" == "$BASE_BRANCH" ]]; then
   BRANCH_NAME="$GITHUB_USER/$BRANCH_SLUG"
@@ -101,7 +101,7 @@ if git diff --cached --name-only | grep -qE '^(docs/plans|docs/qa)/'; then
   exit 1
 fi
 
-# /ship symlinks node_modules into its worktree, and a `node_modules/` ignore
+# /deliver symlinks node_modules into its worktree, and a `node_modules/` ignore
 # rule (trailing slash) matches only directories — never the symlink.
 if git diff --cached --name-only | grep -qE '(^|/)node_modules$'; then
   echo "❌ a node_modules symlink is staged — refusing to commit"
@@ -138,7 +138,7 @@ PR_DRAFT=$(gh pr view "$BRANCH_NAME" --json isDraft --jq .isDraft)
 # HANDOFF
 # =====================================================
 # Resolve plan-state.sh next to THIS script rather than through the working
-# directory: under /ship this runs inside a linked worktree, where a
+# directory: under /deliver this runs inside a linked worktree, where a
 # toplevel-relative path points at the wrong tree.
 STATE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/plan-state.sh"
 if [[ -x "$STATE" ]]; then

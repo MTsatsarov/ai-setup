@@ -1,6 +1,6 @@
 {
   "name": "ship",
-  "description": "Ship replay: /implement-plan (the Stage 2 /ship drives) on a past task's frozen plan, from the commit the original run started at, scored by verify, the merged PR's hidden tests and a blind judge against the human review the original PR received",
+  "description": "Ship replay: /implement-plan (the Stage 2 /deliver drives) on a past task's frozen plan, from the commit the original run started at, scored by verify, the merged PR's hidden tests and a blind judge against the human review the original PR received",
   "case_kind": "ticket",
   "prompt": "/implement-plan {case}",
   "system": "system.md",

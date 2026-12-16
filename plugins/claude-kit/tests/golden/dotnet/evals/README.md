@@ -2,7 +2,7 @@
 
 Runs one skill under two versions of the `.claude/` setup (**A** = baseline, **B** = candidate) on the same frozen cases, several times each, has a judge model grade every output blind, and writes a side-by-side report. Use it before merging a change to a skill, an agent or the kit, to show the change helps rather than assume it.
 
-Two suites exist: `review-pr`, and `ship` (**Ship replay** below), which re-implements a past task and compares it with what the original `/ship` run produced. For a free, look-back measure of `/ship` itself, see **Scorecard** below. The runner, safety layer and report are suite-agnostic; a new suite is a folder under `suites/`.
+Two suites exist: `review-pr`, and `ship` (**Ship replay** below), which re-implements a past task and compares it with what the original `/deliver` run produced. For a free, look-back measure of `/deliver` itself, see **Scorecard** below. The runner, safety layer and report are suite-agnostic; a new suite is a folder under `suites/`.
 
 ```bash
 .claude/evals/eval.sh run --a ref:main --b local --cases 42,57,61 --runs 3
@@ -24,20 +24,20 @@ Useful flags: `--runs 3` (per arm per PR), `-j 2` (PRs in parallel), `--model`, 
 
 Every project fact the harness uses — repo, base branch, plans directory, which paths are tests, which paths are generated — comes from `project.json`, which claude-kit writes. Regenerate rather than edit it.
 
-## Scorecard — how much human work each /ship run still needed
+## Scorecard — how much human work each /deliver run still needed
 
 ```bash
-.claude/evals/scorecard.sh                     # every /ship run in docs/plans
+.claude/evals/scorecard.sh                     # every /deliver run in docs/plans
 .claude/evals/scorecard.sh --since 2026-11-01
 .claude/evals/scorecard.sh --no-classify       # free: no model call at all
 ```
 
-Runs nothing. It reads the `/ship` state files and run reports in `docs/plans/`, the PRs they opened and the human review on them, and writes `~/.demo-crm-skill-evals/scorecard/<stamp>/report.html` (+ `summary.md`, `data.json`; `latest` points at the newest).
+Runs nothing. It reads the `/deliver` state files and run reports in `docs/plans/`, the PRs they opened and the human review on them, and writes `~/.demo-crm-skill-evals/scorecard/<stamp>/report.html` (+ `summary.md`, `data.json`; `latest` points at the newest).
 
 | Metric | Meaning |
 |---|---|
-| Rework lines | lines changed in the PR's files by non-merge commits pushed after `/ship` reported ready (the report's `Recorded` time + 10 min). Churn, so it can exceed what `/ship` wrote. Generated files (the paths the setup's hooks guard) and lockfiles are left out |
-| Rework % | rework ÷ the lines `/ship` itself shipped |
+| Rework lines | lines changed in the PR's files by non-merge commits pushed after `/deliver` reported ready (the report's `Recorded` time + 10 min). Churn, so it can exceed what `/deliver` wrote. Generated files (the paths the setup's hooks guard) and lockfiles are left out |
+| Rework % | rework ÷ the lines `/deliver` itself shipped |
 | Human comments | inline, review and conversation comments by anyone but the PR author and bots |
 | rule-broken / missing-rule / bug / business / discussion | each comment graded by a model (`--model`, default sonnet) against the setup **as it was when the PR was built** (this repo's `.claude/` on `origin/main` at that time) and against your setup today |
 
@@ -51,19 +51,19 @@ Caveat: a reviewer who posts with `/review-pr` makes their comments AI-written; 
 
 ```bash
 .claude/evals/eval.sh run --suite ship --cases PROJ-123 --dry-run   # free: freezes the task, prints every step
-.claude/evals/eval.sh run --suite ship --cases PROJ-123             # one run of B=local against the original /ship output
+.claude/evals/eval.sh run --suite ship --cases PROJ-123             # one run of B=local against the original /deliver output
 .claude/evals/eval.sh run --suite ship --cases PROJ-123 --a historical:stage2 --runs 2
 ```
 
-It answers one question: *with my changed agents and skills, does the implementation of a task `/ship` already did come out better than the original run's?* It replays **Stage 2 only** — `/implement-plan` on the frozen plan — from the exact commit the original run started at, then scores the result three ways and puts it next to what the original run produced.
+It answers one question: *with my changed agents and skills, does the implementation of a task `/deliver` already did come out better than the original run's?* It replays **Stage 2 only** — `/implement-plan` on the frozen plan — from the exact commit the original run started at, then scores the result three ways and puts it next to what the original run produced.
 
-**Manual only.** Nothing schedules it, and it is not part of `/ship` or the scorecard. A human types the command, rarely: it costs real money and ties up the machine for the length of the run.
+**Manual only.** Nothing schedules it, and it is not part of `/deliver` or the scorecard. A human types the command, rarely: it costs real money and ties up the machine for the length of the run.
 
 **When to use it** — after a change to an implementing agent (`backend-developer`, `backend-tester`, `frontend-developer`) or to a skill they load, when you want evidence the change helps before it merges. Also when the scorecard does not improve after a fix: replay a task whose review comments the fix was meant to prevent. **When not to** — changes to planning, `/pr-self-check`, `/review-pr` or `/manual-qa` (the replay does not run them; use `review-pr` or the scorecard), wording-only edits, and any task you would not trust the plan of.
 
 | Case | a task id (`PROJ-123`) with `docs/plans/<ID>.{md,state.json}` in your checkout and a **merged** PR |
 |---|---|
-| `--a` | `historical` (default): the original run's output, the commit `/ship` reported ready (report's `Recorded` + 10 min, as in the scorecard). `historical:stage2`: its first PR commit, the Stage 2 output before any self-check. Any normal spec runs a real arm A instead |
+| `--a` | `historical` (default): the original run's output, the commit `/deliver` reported ready (report's `Recorded` + 10 min, as in the scorecard). `historical:stage2`: its first PR commit, the Stage 2 output before any self-check. Any normal spec runs a real arm A instead |
 | `--b` | default `local`; any normal spec |
 | `--runs` | default 1 |
 | `--max-cost-usd` | default 30 |
@@ -85,12 +85,12 @@ It answers one question: *with my changed agents and skills, does the implementa
 **Caveats.**
 
 - One run is noisy. A skill run is not deterministic; the report says so when `--runs` is 1. Use 2+ before acting on a small gap.
-- A historical A is the setup **as it was then**, and the default `historical` commit already includes the self-check rounds `/ship` ran after Stage 2, which B does not get. That biases toward A; `--a historical:stage2` compares like with like.
+- A historical A is the setup **as it was then**, and the default `historical` commit already includes the self-check rounds `/deliver` ran after Stage 2, which B does not get. That biases toward A; `--a historical:stage2` compares like with like.
 - The human comments were made on the original PR, partly on commits after the ship commit, so some point at code A never had.
 - Hidden tests depend on names. An implementation that is right but names something differently fails them; that is why "names differ" is reported apart.
 - A task whose `verify.sh full` needs a running service (a database the tests hit) fails verify unless that service is up. The plan is today's local file, which the original run ticked and may have edited.
 - The leak guard hides refs, not objects: a run that went digging in the object store, or read your main checkout through Bash, could still find the merged code.
-- Check before the first run: the clones trusted (`--dry-run` says so), and no `/ship` worktree for that task left in `~/repos/demo-crm-worktrees`.
+- Check before the first run: the clones trusted (`--dry-run` says so), and no `/deliver` worktree for that task left in `~/repos/demo-crm-worktrees`.
 
 ## Nothing is posted
 

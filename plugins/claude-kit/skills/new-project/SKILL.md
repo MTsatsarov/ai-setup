@@ -81,14 +81,14 @@ Also collect, in one final `AskUserQuestion` or as plain follow-up questions:
   `.claude/` path. The cost: teammates do not get the setup from the repo, so
   share `.claude-kit/answers.json` some other way and generate from it.
 - **add the skill eval harness?** — yes/no, default **no**. Yes emits
-  `.claude/evals/`: an A/B runner that replays `/review-pr` or a past `/ship`
+  `.claude/evals/`: an A/B runner that replays `/review-pr` or a past `/deliver`
   task under two versions of the setup, judges the outputs blind and reports,
-  plus a scorecard of how much human rework each `/ship` PR still needed. It is
+  plus a scorecard of how much human rework each `/deliver` PR still needed. It is
   for teams that change their skills or upgrade the kit and want evidence;
   every run costs real model spend. Needs `python3`, `gh` and `claude`.
 - **run builds in Docker?** — yes/no, default **no**. Yes makes `verify.sh` run
   every build and lint step in a memory-limited container, one at a time across
-  the machine, so parallel `/ship` runs stop pushing the host into swap. Tests stay
+  the machine, so parallel `/deliver` runs stop pushing the host into swap. Tests stay
   on the host. Worth it for large solutions or several loops at once; it needs
   Docker running for every verify, and the first build pulls the toolchain image.
 

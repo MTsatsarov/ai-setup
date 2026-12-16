@@ -65,7 +65,7 @@ function evalsProject(plan) {
     guarded_paths: [...new Set(guarded)],
     stamps_file: `${v.project.slug}-verified-trees`,
     has_code_rules: v.code_rules.enabled,
-    // /ship's self-check round cap (ship/SKILL.md "2 self-check rounds").
+    // /deliver's self-check round cap (deliver/SKILL.md "2 self-check rounds").
     self_check_cap: 2,
   };
 }
@@ -292,7 +292,7 @@ export function buildPayload(plan) {
     JSON.stringify(
       {
         $comment:
-          'Copy to settings.local.json to let an unattended /ship run proceed without a ' +
+          'Copy to settings.local.json to let an unattended /deliver run proceed without a ' +
           'permission prompt per command. Read every line first — this is the file that ' +
           'decides what the loop may do while nobody is watching.',
         permissions: { allow },
