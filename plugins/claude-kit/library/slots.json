@@ -321,11 +321,12 @@
     },
     "jira-attachments": {
       "body": "fragments/tracker/jira/shared/attachments.md",
-      "$comment": "Jira's MCP returns attachment metadata, never pixels, and a screenshot in a ticket is often the spec. Read through Claude in Chrome, transcribed into the plan, and a run stops rather than planning past an image it could not read. Jira only: ClickUp's MCP returns attachment URLs a browser cannot open without a ClickUp session the kit cannot assume.",
+      "$comment": "Jira's MCP returns attachment metadata, never pixels, and a screenshot in a ticket is often the spec. Read through Claude in Chrome, transcribed into the plan, and a run stops rather than planning past an image it could not read. Jira only: ClickUp's MCP returns attachment URLs a browser cannot open without a ClickUp session the kit cannot assume, and a private repository's GitHub attachment URLs need a signed-in github.com session the same way.",
       "skip_when": {
         "tracker": [
           "none",
-          "clickup"
+          "clickup",
+          "github"
         ]
       }
     },

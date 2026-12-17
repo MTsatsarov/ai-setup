@@ -1,5 +1,5 @@
 {
-  "$comment": "Pins the new React (Vite) frontend with the new Material UI kit. Exercises react-vite's staged config conventions, main.tsx provider injection, and MUI's theme.ts + forms-ui.",
+  "$comment": "Pins the new React (Vite) frontend with the new Material UI kit. Exercises react-vite's staged config conventions, main.tsx provider injection, and MUI's theme.ts + forms-ui. Also the GitHub Issues tracker: gh-based create-task/task-question, {repo} issue links in trace-ticket.sh and the gh issue view allowlist entry.",
   "project": {
     "name": "React MUI",
     "notification_title": "react-mui"
@@ -11,7 +11,7 @@
     "ui-kit": "mui",
     "auth": "jwt",
     "authz": "rbac",
-    "tracker": "clickup",
+    "tracker": "github",
     "mapping": "manual"
   }
 }

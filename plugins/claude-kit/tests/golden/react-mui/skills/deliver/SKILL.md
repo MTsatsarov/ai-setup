@@ -1,7 +1,7 @@
 ---
 name: deliver
-description: Take a task from ClickUp to a reviewed draft PR autonomously — plan, implement, verify until green, open a draft PR, self-review and fix — stopping only for drift or a failure it cannot resolve. Works in a dedicated git worktree so the main checkout is never touched.
-argument-hint: <86abc12 | "free-text description">
+description: Take a task from GitHub to a reviewed draft PR autonomously — plan, implement, verify until green, open a draft PR, self-review and fix — stopping only for drift or a failure it cannot resolve. Works in a dedicated git worktree so the main checkout is never touched.
+argument-hint: <123 | "free-text description">
 ---
 
 # /deliver — The Stage Machine
@@ -9,7 +9,7 @@ argument-hint: <86abc12 | "free-text description">
 Drives the whole chain: plan → implement → PR → self-check → report.
 
 ```
-/loop /deliver 86abc12
+/loop /deliver 123
 ```
 
 Hold `.claude/skills/shared/safety-invariants.md` at **every** stage. Full

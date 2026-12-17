@@ -12,6 +12,7 @@
     "branch_segments": "3",
     "has_tracker": "yes",
     "state_fields": "jira",
+    "fetch_how": "over MCP",
     "mcp_get": "mcp__jira__jira_get",
     "title_prefix": "[<KEY>] ",
     "trace_text_re": "(\\[|browse/|(Closes|Fixes|Resolves|Refs|Part of)[: ]+)[A-Z][A-Z0-9]+-[0-9]+",

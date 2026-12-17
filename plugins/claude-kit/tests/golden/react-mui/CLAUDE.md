@@ -71,7 +71,7 @@ new branch or open a PR — and every PR it opens is a draft.
 ### The loop
 
 ```
-/loop /deliver 86abc12
+/loop /deliver 123
 ```
 
 One stage per invocation, each in a fresh context, re-armed by `ScheduleWakeup`:

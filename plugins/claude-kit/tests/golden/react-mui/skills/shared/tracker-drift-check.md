@@ -1,11 +1,11 @@
-# Shared: ClickUp Drift Check
+# Shared: GitHub Drift Check
 
 **This is not a skill** — it is executed at every stage boundary of a
 loop-driven run.
 
 ## Why this exists
 
-The ClickUp task is the one input a **human can change underneath a
+The GitHub task is the one input a **human can change underneath a
 running loop**. A loop's normal stop condition asks *"is the work done?"*; this
 one asks *"is the work still the work?"*
 
@@ -28,11 +28,11 @@ Read the task once and record:
 
 ```bash
 .claude/scripts/plan-state.sh <ID> set \
-  clickup.updated="<last-modified timestamp>" \
-  clickup.descriptionHash="<shasum -a 256 of the description | cut -c1-16>" \
-  clickup.status="<current status>" \
-  clickup.commentCount=<n> \
-  clickup.lastCommentId="<id of the newest comment>"
+  github.updated="<last-modified timestamp>" \
+  github.descriptionHash="<shasum -a 256 of the description | cut -c1-16>" \
+  github.status="<current status>" \
+  github.commentCount=<n> \
+  github.lastCommentId="<id of the newest comment>"
 ```
 
 Also write the raw description to `docs/plans/<ID>.task.txt`, so a
@@ -71,7 +71,7 @@ Write a stop record per `.claude/skills/shared/stop-record.md` with
 `stop.reason=drift`, then print:
 
 ```
-⚠ ClickUp drift detected on <ID> — stopped at stage: <stage>
+⚠ GitHub drift detected on <ID> — stopped at stage: <stage>
 
 What changed:  <the field, and how>
 Before:        <quoted from docs/plans/<ID>.task.txt>

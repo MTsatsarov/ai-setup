@@ -286,6 +286,11 @@ export function buildPayload(plan) {
   if (plan.vars.frontend.enabled) allow.push('Bash(.claude/scripts/qa-env.sh:*)');
   // Safe to grant: it accepts a verify step NAME from a rendered table, never a command.
   if (plan.vars.docker.enabled) allow.push('Bash(.claude/scripts/docker-build.sh:*)');
+  // A tracker read over the CLI rather than MCP (GitHub: `gh issue view`) names
+  // its read-only command here, so the drift check at every stage boundary of an
+  // unattended run does not stop on a prompt. Never a write — creating or
+  // commenting stays a prompted, human-approved act.
+  if (plan.vars.tracker?.settings_allow) allow.push(plan.vars.tracker.settings_allow);
 
   put(
     'settings.local.example.json',

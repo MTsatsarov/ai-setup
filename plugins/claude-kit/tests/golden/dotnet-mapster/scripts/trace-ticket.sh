@@ -15,6 +15,7 @@ set -euo pipefail
 #   TRACE_MAX_COMMITS    cap on commits walked per range (default 50)
 #   TRACE_TICKET_URL     ticket link template with {id}, e.g.
 #                        https://acme.atlassian.net/browse/{id}
+#                        ({repo} is replaced by the origin's GitHub URL)
 #
 # Exit 2 = bad usage. Exit 3 = repo/file problem. Otherwise 0 with JSON.
 
@@ -64,6 +65,11 @@ SLUG="$(printf '%s' "$REMOTE_URL" | sed -E 's#\.git$##; s#^.*github\.com[:/]##')
 case "$SLUG" in */*) : ;; *) SLUG="" ;; esac
 REPO_URL=""
 [ -n "$SLUG" ] && REPO_URL="https://github.com/$SLUG"
+# A ticket link template may name the repo ({repo}), as GitHub issue links do.
+# Without an origin on GitHub there is no repo to name, so no link at all.
+case "$TICKET_URL" in
+  *'{repo}'*) if [ -n "$REPO_URL" ]; then TICKET_URL="${TICKET_URL//'{repo}'/$REPO_URL}"; else TICKET_URL=""; fi ;;
+esac
 
 GH_OK=0
 if [ -n "$SLUG" ] && command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then

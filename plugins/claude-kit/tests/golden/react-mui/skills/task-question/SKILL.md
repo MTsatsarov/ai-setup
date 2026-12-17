@@ -1,40 +1,40 @@
 ---
 name: task-question
-description: Prepare a question for a ClickUp task in the voice of whoever runs it — learned from that person's own past ClickUp comments — @-addressed to the person who has to answer, with the context that makes it answerable. Reads the issue and its thread, drops anything the code or the thread already answers, prints the question and stops. It posts only if the user then replies "post". Use when the user says "/task-question", "prepare a question for task 86abc12", "ask on the ticket", "what should I ask the PO".
-argument-hint: "<task-id> <what you need to know> [reply:<commentId>]"
+description: Prepare a question for a GitHub issue in the voice of whoever runs it — learned from that person's own past issue comments — @-addressed to the person who has to answer, with the context that makes it answerable. Reads the issue and its thread, drops anything the code or the thread already answers, prints the question and stops. It posts only if the user then replies "post". Use when the user says "/task-question", "prepare a question for issue 123", "ask on the ticket", "what should I ask the PO".
+argument-hint: "<issue-number> <what you need to know>"
 ---
 
-# /task-question — prepare a question for a task, in your own voice
+# /task-question — prepare a question for an issue, in your own voice
 
 The job is to **prepare a question** and hand it back. The default is to print it
-and stop. Posting to ClickUp is a separate option that the user has to choose
+and stop. Posting to GitHub is a separate option that the user has to choose
 explicitly. It never happens as part of the run.
 
-A task comment is read by the people who decide, often the client. It must read
+An issue comment is read by the people who decide, often the client. It must read
 as if the person whose account posts it typed it by hand: their language, their
 length, their habits. It must not read as a report.
 
 ## Step 1 — Parse the arguments
 
-- The task id is required. If it is missing, ask for it.
+- The issue number is required (`123` or `#123` — strip the `#`). If it is missing, ask for it.
 - The rest is what you need to know. It can be a rough note in any language, or "the
   open points from what we just did". In that case, take them from this
   conversation.
-- `reply:<commentId>` is used only if the user later picks **post**.
 
 ## Step 2 — Load the author's voice
 
-Get the current user's id and name from the ClickUp MCP (`clickup_get_user`). The
-voice lives in `skills/task-question/voices/<userId>.md`.
+Get the current user's login with `gh api user --jq .login`. The voice lives in
+`skills/task-question/voices/<login>.md`.
 
 **If that file does not exist, build it once.** Do this read-only:
 
-1. Find tasks the user worked on recently: `clickup_filter_tasks` /
-   `clickup_search` for tasks they are assigned to or created, updated in the
-   last year, up to 250.
-2. List each task's comments (`clickup_get_task_comments`, plus
-   `clickup_get_threaded_comments` for replies) and keep only those whose author is the user. Do
-   this in a subagent, so the comment dumps stay out of the main context.
+1. Find issues the user commented on in the last year, in this repository and
+   across the organisation if this one is thin:
+   `gh search issues --commenter <login> --updated ">=<today minus 365d>" --limit 250 --json number,repository`.
+2. Read each issue's comments
+   (`gh api repos/<owner>/<repo>/issues/<n>/comments --paginate --jq '.[] | select(.user.login=="<login>") | .body'`)
+   and keep only the user's. Do this in a subagent, so the comment dumps stay out
+   of the main context.
 3. **Split them.** Keep the comments the person wrote by hand. Drop the generated
    ones: long "Open Questions" blocks, report-style analyses with headings,
    tables or code. Those are not their voice.
@@ -58,17 +58,18 @@ only to their owner.
 
 Rebuild the file only when the user asks, or when it is more than six months old.
 
-## Step 3 — Read the task and its thread
+## Step 3 — Read the issue and its thread
 
 Read-only:
 
-- The task: name, description, creator, assignees.
-- The latest comments, newest first. Do not ask again what the thread already
+- The issue: `gh issue view <n> --json title,body,author,assignees,labels,url`.
+- The latest comments, newest first (`gh issue view <n> --comments`). Do not ask again what the thread already
   answers. Quote the answer back instead.
 
-**Choose who to address.** Use the person who can decide, usually the task's creator.
+**Choose who to address.** Use the person who can decide, usually the issue's author.
 Address more than one person only when more than one has to answer. Resolve every
-@mention to a real user id (`clickup_find_member_by_name`). Never guess one.
+@mention to a real GitHub login — one that appears on the issue, or one you
+confirmed with `gh api users/<login>`. Never guess one.
 
 ## Step 4 — Make sure it really is a question
 
@@ -95,7 +96,7 @@ Follow the voice file. On top of it:
 ## Step 6 — Print it and stop
 
 ```
-<task-id> → @<addressee>
+#<n> → @<addressee>
 
 <question text>
 ```
@@ -103,10 +104,10 @@ Follow the voice file. On top of it:
 End the turn with:
 
 ```
-Reply: **post** to put it on the task · **edit: <what to change>** · or copy it yourself
+Reply: **post** to put it on the issue · **edit: <what to change>** · or copy it yourself
 ```
 
-**The run ends here.** Do not call any ClickUp write tool in this turn.
+**The run ends here.** Do not run `gh issue comment` or any other GitHub write in this turn.
 
 ## Step 7 — Option: post it (only on request)
 
@@ -114,9 +115,11 @@ Post only when the user's next message is an explicit **post**. An edit request,
 an ambiguous reply or no reply is not a yes. An edit gets a new draft and goes back
 to Step 6.
 
-Post with `clickup_create_task_comment` (or as a reply in the thread for
-`reply:`), using the user-mention form that tool documents so the mentions notify.
-Then print the comment id and the task URL, and nothing else.
+Write the text to a temp file and post it with
+`gh issue comment <n> --body-file "$COMMENT_FILE"` — never inline, because
+backticks and `$` break shell quoting. `@login` in the body is what notifies.
+GitHub issue comments have no threads, so a reply is a new comment that quotes
+the line it answers. Then print the comment URL `gh` returns, and nothing else.
 
 This skill never edits or deletes an existing comment, and never transitions,
-assigns or edits the task.
+assigns, labels or closes the issue.

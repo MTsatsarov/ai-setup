@@ -48,7 +48,7 @@ Look for evidence, and record which file each conclusion came from:
 | `frontend-framework` | `next` + an `app/` directory; `react` + `vite.config.*` and no `next` (React/Vite SPA); `@angular/core` + `angular.json` |
 | `ui-kit` | `components.json` + `tailwindcss` (shadcn); `@mui/material` (Material UI); `primeng` |
 | `auth` | `passport`/`jsonwebtoken`; ABP account modules |
-| `tracker` | task ids in recent commit messages (`git log --oneline -30`) |
+| `tracker` | task ids in recent commit messages (`git log --oneline -30`); `github` when they are issue numbers — `Closes #12`, `[12]` prefixes — or `gh issue list --limit 5` shows the repo actively uses Issues |
 
 Useful sweeps:
 

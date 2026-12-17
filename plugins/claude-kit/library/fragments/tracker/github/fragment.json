@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../../schema/fragment.schema.json",
+  "id": "tracker/github",
+  "axis": "tracker",
+  "label": "GitHub Issues",
+  "description": "Issues in this repository; ids are issue numbers like 123.",
+  "$comment": "Read and written with the gh CLI rather than an MCP server: gh is already required for PRs, so a GitHub-tracked project needs nothing else installed. ticket_url uses {repo}, which trace-ticket.sh fills from the origin remote — the same place it reads the PR links from. Issue and PR numbers share one sequence, so a bare #N in text is ambiguous; trace_text_re only takes a number after a closing keyword, an /issues/ link or the [N] title prefix pr.sh writes, never a bare #N or a squash subject's (#N).",
+  "vars": {
+    "name": "GitHub",
+    "id_example": "123",
+    "id_pattern": "^[0-9]+$",
+    "id_description": "a GitHub issue number (e.g. 123) — digits only, no #",
+    "branch_segments": "3",
+    "has_tracker": "yes",
+    "state_fields": "github",
+    "mcp_get": "",
+    "fetch_how": "with `gh issue view <ID> --comments`",
+    "title_prefix": "[<KEY>] ",
+    "trace_text_re": "(\\[|/issues/|(Closes|Fixes|Resolves|Refs|Part of)[: ]+#?)[0-9]+",
+    "ticket_url": "{repo}/issues/{id}",
+    "settings_allow": "Bash(gh issue view:*)"
+  },
+  "contributes": {
+    "trace-ticket#ticket": "sections/trace-ticket.md"
+  },
+  "provides": {
+    "create-task": "slots/create-task.md",
+    "task-question": "slots/task-question.md"
+  }
+}

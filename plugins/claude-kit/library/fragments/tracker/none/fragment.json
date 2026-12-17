@@ -12,6 +12,7 @@
     "branch_segments": "2",
     "has_tracker": "",
     "state_fields": "",
+    "fetch_how": "",
     "mcp_get": "",
     "title_prefix": "",
     "trace_text_re": "",

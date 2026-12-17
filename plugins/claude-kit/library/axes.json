@@ -56,7 +56,7 @@
       "header": "Tracker",
       "question": "Which task tracker?",
       "required": true,
-      "options": ["clickup", "jira", "none"]
+      "options": ["clickup", "jira", "github", "none"]
     }
   ]
 }

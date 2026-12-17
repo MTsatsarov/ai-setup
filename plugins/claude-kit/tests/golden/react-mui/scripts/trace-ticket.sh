@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # =====================================================
-# trace-ticket.sh — resolve a line range back to the PR(s) and ClickUp task(s) behind it
+# trace-ticket.sh — resolve a line range back to the PR(s) and GitHub task(s) behind it
 # =====================================================
 #
 #   trace-ticket.sh <repo-path> <file> [<start>[-<end>]]
@@ -15,7 +15,8 @@ set -euo pipefail
 #   TRACE_MAX_COMMITS    cap on commits walked per range (default 50)
 #   TRACE_TICKET_URL     ticket link template with {id}, e.g.
 #                        https://acme.atlassian.net/browse/{id}
-#                        (default: https://app.clickup.com/t/{id})
+#                        ({repo} is replaced by the origin's GitHub URL)
+#                        (default: {repo}/issues/{id})
 #
 # Exit 2 = bad usage. Exit 3 = repo/file problem. Otherwise 0 with JSON.
 
@@ -54,9 +55,9 @@ fi
 # Rendered from the tracker fragment. ID_PATTERN is the same anchored ERE pr.sh
 # validates task ids with, so a key is only ever something pr.sh would accept.
 HAS_TRACKER="yes"
-ID_PATTERN='^[a-z0-9]{6,12}$'
-TEXT_RE='(\[|CU-|app\.clickup\.com/t/([0-9]+/)?)[a-z0-9]{6,12}'
-TICKET_URL="${TRACE_TICKET_URL:-https://app.clickup.com/t/{id}}"
+ID_PATTERN='^[0-9]+$'
+TEXT_RE='(\[|/issues/|(Closes|Fixes|Resolves|Refs|Part of)[: ]+#?)[0-9]+'
+TICKET_URL="${TRACE_TICKET_URL:-{repo}/issues/{id}}"
 BASE_BRANCH='main'
 
 # --- repo slug for the GitHub API --------------------------------------------
@@ -65,6 +66,11 @@ SLUG="$(printf '%s' "$REMOTE_URL" | sed -E 's#\.git$##; s#^.*github\.com[:/]##')
 case "$SLUG" in */*) : ;; *) SLUG="" ;; esac
 REPO_URL=""
 [ -n "$SLUG" ] && REPO_URL="https://github.com/$SLUG"
+# A ticket link template may name the repo ({repo}), as GitHub issue links do.
+# Without an origin on GitHub there is no repo to name, so no link at all.
+case "$TICKET_URL" in
+  *'{repo}'*) if [ -n "$REPO_URL" ]; then TICKET_URL="${TICKET_URL//'{repo}'/$REPO_URL}"; else TICKET_URL=""; fi ;;
+esac
 
 GH_OK=0
 if [ -n "$SLUG" ] && command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then

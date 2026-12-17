@@ -15,7 +15,7 @@ not currently looking*:
 | **`tests-missing`** | the change works, and nothing proves it — the plan asked for tests and none arrived |
 | **`push-blocked`** | the work is done but the verdict is not `PASS`, so invariant 3 forbids the push |
 | **a no-retry `CAUSE:`** | the failure is not a code defect, so retrying would damage correct code |
-| **`drift`** | the ClickUp task changed underneath the run |
+| **`drift`** | the GitHub task changed underneath the run |
 
 An autonomous run is exactly the case where nobody is watching. If the reason
 lives only in the terminal, it is lost to a context compact, a closed session, or

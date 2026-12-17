@@ -34,7 +34,7 @@ of the index deliberately. Ignoring them silently breaks the exclude pathspec in
 ## The loop
 
 ```
-/loop /deliver 86abc12
+/loop /deliver 123
 ```
 
 ```
@@ -73,8 +73,8 @@ model's head**. A counter you cannot read back after a compact is not a cap.
 
 | Command | Purpose |
 |---|---|
-| `/create-task "<description>"` | draft a ClickUp task, get it approved, create it |
-| `/task-question 86abc12 "<what you need to know>"` | prepare a question for a ClickUp task in your own voice; posts only on **post** |
+| `/create-task "<description>"` | draft a GitHub task, get it approved, create it |
+| `/task-question 123 "<what you need to know>"` | prepare a question for a GitHub task in your own voice; posts only on **post** |
 | `/plan-task <id\|"description">` | explore, write the plan, seed the state |
 | `/implement-plan <id>` | dispatch the agents, verify and fix per area |
 | `/verify-change [tier] [scope]` | **the definition of done** — the only thing that decides |
@@ -85,7 +85,7 @@ model's head**. A counter you cannot read back after a compact is not a cap.
 | `/review-pr <pr>` | review someone else's PR and post comments |
 | `/deliver <id\|"description">` | the stage machine that drives all of the above |
 | `/list-skills [filter] [--full]` | every skill with what it does, read from the frontmatter at run time |
-| `/trace-ticket <file:line\|"symbol">` | why does this code exist — line → commit → PR → ClickUp task, quoting the record, never inventing a reason |
+| `/trace-ticket <file:line\|"symbol">` | why does this code exist — line → commit → PR → GitHub task, quoting the record, never inventing a reason |
 | `/regenerate-migration [branch] [name]` | rebuild your Drizzle ORM migration on top of a `main` that gained one first, and prove the result |
 | `/manual-qa [id]` | drive the running app in a browser — **outside the loop**, human-triggered |
 | `/retro [days]` | turn recurring human review comments into code rules (`code-rules.local.tsv`), knowledge entries or skill edits — evidence first, applied only on approval |

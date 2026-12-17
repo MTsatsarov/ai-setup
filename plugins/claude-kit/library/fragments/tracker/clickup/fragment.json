@@ -12,6 +12,7 @@
     "branch_segments": "3",
     "has_tracker": "yes",
     "state_fields": "clickup",
+    "fetch_how": "over MCP",
     "mcp_get": "mcp__clickup__clickup_get_task",
     "title_prefix": "[<KEY>] ",
     "trace_text_re": "(\\[|CU-|app\\.clickup\\.com/t/([0-9]+/)?)[a-z0-9]{6,12}",

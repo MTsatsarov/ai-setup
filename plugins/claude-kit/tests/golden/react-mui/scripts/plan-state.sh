@@ -8,7 +8,7 @@
 #   plan-state.sh <task-id|--branch> get <field>
 #   plan-state.sh <task-id|--branch> set <field>=<value> [<field>=<value> ...]
 #
-# <task-id> is a ClickUp task id (e.g. 86abc12) — 6-12 lowercase alphanumerics.
+# <task-id> is a GitHub issue number (e.g. 123) — digits only, no #.
 #
 # State lives at <main-checkout>/docs/plans/<ID>.state.json — always
 # the main checkout, even when called from a linked worktree (see ROOT below).
@@ -66,21 +66,21 @@ if [[ "$KEY_ARG" == "--branch" ]]; then
   if [[ -z "$KEY" ]]; then
     echo "❌ could not derive a task id from branch '$BRANCH'" >&2
     echo "   expected {github_user}/{task-id}/{name} or {github_user}/{slug}," >&2
-    echo "   e.g. <github-user>/86abc12/short-name" >&2
-    echo "   pass the id explicitly instead: plan-state.sh 86abc12 ..." >&2
+    echo "   e.g. <github-user>/123/short-name" >&2
+    echo "   pass the id explicitly instead: plan-state.sh 123 ..." >&2
     exit 1
   fi
 else
   KEY="$KEY_ARG"
 fi
 
-# The id is a ClickUp task id (e.g. 86abc12) — 6-12 lowercase alphanumerics. It also becomes a FILENAME below, so
+# The id is a GitHub issue number (e.g. 123) — digits only, no #. It also becomes a FILENAME below, so
 # the pattern is deliberately strict — no spaces, no `/` or `..` (path
 # traversal), one canonical spelling per task. Two spellings means two state
 # files, and a loop that silently loses its attempt counters between stages.
-if [[ ! "$KEY" =~ ^[a-z0-9]{6,12}$ || ${#KEY} -gt 50 ]]; then
+if [[ ! "$KEY" =~ ^[0-9]+$ || ${#KEY} -gt 50 ]]; then
   echo "❌ '$KEY' is not a valid task id" >&2
-  echo "   expected a ClickUp task id (e.g. 86abc12) — 6-12 lowercase alphanumerics, 50 chars max" >&2
+  echo "   expected a GitHub issue number (e.g. 123) — digits only, no #, 50 chars max" >&2
   exit 1
 fi
 
@@ -118,7 +118,7 @@ case "$ACTION" in
     # carries no fields nothing writes.
     KNOWN="taskId mainRoot branchSlug branchName baseRefName worktree baseline
            prNumber prUrl isDraft stage updatedAt
-           verify stop report qa selfCheck watch clickup"
+           verify stop report qa selfCheck watch github"
     if [[ ! -f "$FILE" ]]; then
       jq -n --arg k "$KEY" '{taskId: $k}' > "$FILE"
     fi

@@ -1,7 +1,7 @@
 ---
 name: plan-task
-description: Turn a task into an implementation plan the loop can execute. Accepts a ClickUp id (fetched over MCP) or a free-text description of what you want built — no ticket required.
-argument-hint: <86abc12 | "free-text description of the task">
+description: Turn a task into an implementation plan the loop can execute. Accepts a GitHub id (fetched with `gh issue view <ID> --comments`) or a free-text description of what you want built — no ticket required.
+argument-hint: <123 | "free-text description of the task">
 ---
 
 # /plan-task — From Intent to an Executable Plan
@@ -15,8 +15,8 @@ Hold `.claude/skills/shared/safety-invariants.md` throughout.
 
 `$ARGUMENTS` is either an id or a description of the work.
 
-**It is an id only when it matches `^[a-z0-9]{6,12}$`** — that is,
-a ClickUp task id (e.g. 86abc12) — 6-12 lowercase alphanumerics. **Anything containing a space is a description**,
+**It is an id only when it matches `^[0-9]+$`** — that is,
+a GitHub issue number (e.g. 123) — digits only, no #. **Anything containing a space is a description**,
 and means this is a first run.
 
 State which one you resolved, in one line, before doing anything else.
@@ -30,7 +30,7 @@ and a loop that silently loses its attempt counters between stages.
 
 ## Step 1 — Fetch the task
 
-Read the ClickUp task over MCP. Quote its acceptance criteria into
+Read the GitHub task with `gh issue view <ID> --comments`. Quote its acceptance criteria into
 the plan rather than paraphrasing them — a paraphrase is where a requirement
 quietly changes.
 
